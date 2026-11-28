@@ -332,7 +332,10 @@ preservation of records by an R1 rewrite at every node downstream of it, public
 outputs included; since the engine pin `7e5659f4`, also the functions of
 `src/include/SOperations.hpp` rewritten in Lean over checked C++ arithmetic
 (`Profs/CppArith.lean`, `Profs/EngineRules.lean`, layer A of retractordb #634) and
-a check of the axioms every theorem depends on (`AxiomCheck.lean`).
+a check of the axioms every theorem depends on (`AxiomCheck.lean`); since the
+engine pin `a11f1a1d`, the origins and tails of Θ and ~Θ over every input the
+compiler accepts, not only over an interleave (retractordb #651), with the proofs
+checked on Lean, Mathlib and Verso v4.36.0.
 `math_proofs/README.md` lists which statement lives in which file.
 
 ```bash
@@ -349,9 +352,9 @@ and prints `DOWODY: BLAD`. Before that last line it prints `AKSJOMATY: OK`:
 `AxiomCheck.lean` checks that every theorem of the `Profs.*` modules depends at
 most on `propext`, `Classical.choice` and `Quot.sound`, the axioms of an ordinary
 Mathlib proof; any other (`sorryAx`, an own `axiom`, `Lean.ofReduceBool` from
-`native_decide`) also ends in `DOWODY: BLAD`. The count in that line (307 at the
+`native_decide`) also ends in `DOWODY: BLAD`. The count in that line (316 at the
 engine pin) is every non-internal theorem constant of those modules, including
-those Lean generates itself. It is not the 233 theorems of
+those Lean generates itself. It is not the 242 theorems of
 `test/proof_manifest.tsv` below, which counts the `theorem` and `lemma`
 declarations in the source text; the two numbers measure different things.
 The products — HTML, plain text and a PDF — are
@@ -394,7 +397,13 @@ them, not the function. What layer A does not establish:
 - linking `ThetaStartupLatency` with the read map `Div`, and
   `NThetaStartupLatency` with `Mod`, needs the relation `s = t*o/(t+o)` between
   the two intervals `s` and `t` of the rule and the deinterleave parameter `o`.
-  The code does not check it, so in the theorems it is a hypothesis;
+  The code does not check it, but it establishes it: the compiler gives the
+  result of a deinterleave the interval `t = s*o/(o-s)` and rejects the plan
+  when `o <= s`, and `dehash_interval_inverse` proves that the relation follows
+  from this rule. `thetaStartupLatencyCpp_exact_compiler` and
+  `nthetaStartupLatencyCpp_exact_mod_compiler` take the compiler's rule in place
+  of the relation. That the compiler applies the rule is checked by the test
+  `ProofOracle.dehash_interval_inverse`, not by a proof;
 - outside layer A are `compiler::computeStartupLatency()`,
   `computeLogicalOrigin()` and `dataModel::processRows()`, which apply these
   functions to a whole plan; the composition theorems below are about the plan
@@ -413,8 +422,12 @@ Outside the model are the schema `σ_U`, the gaps `G_U`, the materialization
 contract `M_U`, the R1 pass itself in `compiler.cpp` (the proof compares two
 plans, it does not follow the compiler), R2, `VAR` and `DO SET`, ad hoc
 instances, plan reload, history eviction, late real-time slots and `DEVICE`
-jitter. For Θ and ~Θ the model covers only an input that is an interleave
-(`theta_ratio`). The equality of records past an R1 rewrite in the chain of
+jitter. For Θ and ~Θ the model covers every input the compiler accepts: a
+source, a sum, a window, another deinterleave (`theta_ratio_compiler`,
+`theta_leastTail_compiler`, `ntheta_leastTail_compiler`), under the compiler's
+interval rule above, which a test confirms. The property `Θ(A#B) = A` still
+needs an interleave input (`Deinterleave.lean`, `ExactInvertibility.lean`).
+The equality of records past an R1 rewrite in the chain of
 Table 1 is checked on the engine by `ProofOracle.r1_plan_admissible`.
 
 The engine comparison needs a Debug build of the snapshot and its test target;
@@ -431,9 +444,9 @@ cmake --build build/Debug --target test_proofOracle
 ctest --test-dir build/Debug -R 'proof_drift|ut_proofOracle' -LE valgrind
 ```
 
-At the engine pin this gives three tests passed, 72 of 72 `ut_proofOracle`
-cases among them, and `proof_drift` reports 233 theorems: 118 TEST, 0 uncovered,
-115 out of scope.
+At the engine pin this gives three tests passed, 75 of 75 `ut_proofOracle`
+cases among them, and `proof_drift` reports 242 theorems: 126 TEST, 0 uncovered,
+116 out of scope.
 
 `proof_drift` needs no Lean, which is why it also runs in CI. It fails when a
 theorem has no row in `test/proof_manifest.tsv`, and when the oracle tables are
