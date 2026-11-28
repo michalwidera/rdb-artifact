@@ -21,6 +21,9 @@ not know where to start, read in this order:
 6. [`LITERATURE_PROTOCOL.md`](LITERATURE_PROTOCOL.md) — **the literature review
    behind the paper's positioning**: questions, criteria, search routes with
    dates and counts, the nearest-work matrices and the limits of the review.
+7. [`roadmap/readme.md`](roadmap/readme.md) — **a guide to the paper itself**:
+   where each claim is, what evidence backs it, what is context, the machine
+   status of the proofs, worked RQL examples and a vocabulary.
 
 ## What RetractorDB is
 
