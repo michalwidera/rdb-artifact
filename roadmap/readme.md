@@ -1,6 +1,6 @@
 # Roadmap of the paper
 
-A guide to the paper that this artifact package accompanies. It describes what each section contains, how the paper is built, where the theorems, proofs and results are, and what is the contribution as opposed to context or comparison material. Section, theorem, equation, table and figure numbers come from the compiled English PDF; page numbers are approximate. Terms are explained in the [vocabulary](vocabulary.md); links at first use lead to its entries.
+A guide to the paper that this artifact package accompanies. It describes what each section contains, how the paper is built, where the theorems, proofs and results are, and what is the contribution as opposed to context or comparison material. Section, definition, theorem, equation, table, figure and page numbers are those of the submitted English version, typeset at 9 pt, at the paper pin of [`MANIFEST.md`](../MANIFEST.md) §1 (`artifact/632`). Terms are explained in the [vocabulary](vocabulary.md); links at first use lead to its entries.
 
 ## Why this roadmap exists
 
