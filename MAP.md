@@ -14,7 +14,7 @@ Status has three values:
   result of the paper.
 
 Each of the 59 `results_*` directories has its own row below. The classification
-comes from `paper-arXiv/debs/research_plan.md` §3.6 and §14, and from
+comes from `paper-arXiv/<paper>/research_plan.md` §3.6 and §14, and from
 `rdb-experiment/JOURNAL.md`.
 
 ## Campaigns carrying the paper's present content
@@ -181,7 +181,7 @@ asserted that the calculus was local, whereas what was measured was its
 boundary of a multi-rate plan", and the criterion for part (b) reads: supported
 when the natural local rule **diverges** from the exact one in at least 5% of the
 corpus and the divergence has the form `ceil((p+q-1)/p)` in 100% of cases
-(`paper-arXiv/debs/research_plan.md`, criterion H10b). The figure 2310/2310
+(`paper-arXiv/<paper>/research_plan.md`, criterion H10b). The figure 2310/2310
 counts the nodes at which the local rule **underestimated**, not those at which
 it sufficed; the paper carries the same point in the paragraph *"Why the
 interleave tail is not local"*. The verdict is unchanged. Corrected 2026-08-25.

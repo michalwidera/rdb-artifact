@@ -65,7 +65,7 @@ To measure the deterministic quantities of the paper again on your own machine, 
 ## State
 
 The repository was created as step **K9b** of the research plan
-(`paper-arXiv/debs/done/plan-realizacji-K9b.md`). State as of 2026-08-28:
+(`paper-arXiv/<paper>/done/plan-realizacji-K9b.md`, where `<paper>` is the paper's directory in the private paper repository). State as of 2026-08-28:
 
 * the manifest, the campaign map, pin verification and binary verification —
   **done**;

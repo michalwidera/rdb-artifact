@@ -21,7 +21,7 @@
 #      acceptance trial has to find redacted on the mirror. The terms identify
 #      the author, so they are never written here: pass them through
 #      RDB_REDACTION_TERMS_FILE, one extended regular expression per line (the
-#      list in paper-arXiv/debs/procedura_anonimizacji.md). Without it the
+#      list in paper-arXiv/<paper>/procedura_anonimizacji.md). Without it the
 #      check is reported as SKIP. A file of the delta that is an input of the
 #      analytic path (INPUTS.tsv) and matches a term or a link is named: the
 #      mirror serves it redacted, and --apply checks that no product depends

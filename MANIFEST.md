@@ -1,7 +1,7 @@
 # MANIFEST — the artifact package's pins
 
 State: **2026-08-28**. Built as part of K9b
-(`paper-arXiv/debs/done/plan-realizacji-K9b.md`). Every repository pin is a full,
+(`paper-arXiv/<paper>/done/plan-realizacji-K9b.md`; `<paper>` here and below is the paper's directory in the private paper repository). Every repository pin is a full,
 forty-character SHA. A branch name is not a version identifier.
 
 ## 1. Repositories and the pinned default layout
@@ -67,7 +67,7 @@ recorded in [`MIRROR_TRIAL.md`](MIRROR_TRIAL.md).
 (decision of 2026-08-23); first `artifact/K9b`, then `artifact/594`, `artifact/594b` and `artifact/618`, since 2026-11-22 `artifact/632`.** The other repositories pin by
 snapshot SHA, because their `HEAD` moves rarely and for reasons that concern the
 package. The paper repository behaves differently: in the fourteen days before
-that tag it received **57 commits**, of which 28 touched `debs/`, 19 touched
+that tag it received **57 commits**, of which 28 touched `<paper>/`, 19 touched
 `usecases/`, and the paper proper (`arxiv/`, `figures/`) — **two**. Pinning to
 `HEAD` would therefore answer the question "what is the repository's latest
 commit", whereas it must answer "which revision of the paper do these numbers
@@ -286,7 +286,7 @@ e2a61ffff77f0ec393aded2c220379db1564af44:src
 ```
 
 The metadata of the deleted revision is preserved in
-`paper-arXiv/debs/k9b/e2a61ff-provenance.txt`. The differences against the squash
+`paper-arXiv/<paper>/k9b/e2a61ff-provenance.txt`. The differences against the squash
 concern tests, not the `src/` tree.
 
 ## 3. Provenance of the paper's tables and figures
@@ -295,7 +295,7 @@ concern tests, not the `src/` tree.
 |---|---|---|---|
 | `tab:operators` | definitional | — | not applicable |
 | `tab:repr` | structural | `results_20260725/` | historical oracle, no timing measurement |
-| `tab:gap` | K8 survey | `paper-arXiv/debs/related_work_k8.md` | not applicable |
+| `tab:gap` | K8 survey | `paper-arXiv/<paper>/related_work_k8.md` | not applicable |
 | `tab:tail-exactness` | K24e | `results_20260818_K24e/` | `e2a61ffff77f0ec393aded2c220379db1564af44` |
 | `tab:k22-constructs` | K22v5 | `results_20260801_K22v5/` | `campaign/K22v5` and the roles in §2.3 |
 | `tab:k6-primary` | K6c | `results_20260730_K6c/` | `campaign/K6c-W2-W7`, `campaign/K6c-W8-W9` |
@@ -320,7 +320,7 @@ two replay runs, plus six round-trip checks,
 `results_20260728_K18/exactness/`), not identity checks. The number 13 itself is
 correct and does not change — what changes is its source (finding K9b-F4).
 
-The 13 bridge checks were recorded on an engine that still charged a time shift with the whole tail of its producer (`results/engine.json`: `5c3f32ad` with uncommitted changes). Since `fcc5a444` (2026-08-07) the factored form `(A#B)>L` carries a tail shorter by exactly `min(W, L) >= 1` than the blocked form `(A>i)#(B>k)`; Corollary `cor:shift-tail-gap` of `main-debs.tex` states it and the Lean theorem `causal_shift_matching_declared` proves it. Re-running the frozen `engine_check.py` against the pinned engine therefore reports 0/13 although the value part agrees in every case: the apparatus reads only `tail=` (the plan prints `origin=` and `tail=` separately since `5f310515`) and expects the three forms to carry equal tails. `bin/reproduce_analytic.sh` reads the stored `engine.json` and is not affected. The corrected bridge is `results_20261002_G3b/` in `rdb-experiment` at `7584a58b20073b1495dfe7357a4d2169e86f9d5f`, the experiment pin from 2026-10-02 to 2026-11-07. It reuses `run_case` from the frozen directory and takes the expected tail of each form from the K24 event model, checked against the theorem; it passes 13/13 on `40c28dbe`, the engine pin of that time, while `fcc5a444^` fails it 0/13 on the tail alone (retractordb #353). The compatibility check of 2026-11-07 (§2.1) evaluates the same 13 cases on the engine pin `e389edd3` without divergence from `40c28dbe`.
+The 13 bridge checks were recorded on an engine that still charged a time shift with the whole tail of its producer (`results/engine.json`: `5c3f32ad` with uncommitted changes). Since `fcc5a444` (2026-08-07) the factored form `(A#B)>L` carries a tail shorter by exactly `min(W, L) >= 1` than the blocked form `(A>i)#(B>k)`; Corollary `cor:shift-tail-gap` of the long version of the paper (`<paper>/`) states it and the Lean theorem `causal_shift_matching_declared` proves it. Re-running the frozen `engine_check.py` against the pinned engine therefore reports 0/13 although the value part agrees in every case: the apparatus reads only `tail=` (the plan prints `origin=` and `tail=` separately since `5f310515`) and expects the three forms to carry equal tails. `bin/reproduce_analytic.sh` reads the stored `engine.json` and is not affected. The corrected bridge is `results_20261002_G3b/` in `rdb-experiment` at `7584a58b20073b1495dfe7357a4d2169e86f9d5f`, the experiment pin from 2026-10-02 to 2026-11-07. It reuses `run_case` from the frozen directory and takes the expected tail of each form from the K24 event model, checked against the theorem; it passes 13/13 on `40c28dbe`, the engine pin of that time, while `fcc5a444^` fails it 0/13 on the tail alone (retractordb #353). The compatibility check of 2026-11-07 (§2.1) evaluates the same 13 cases on the engine pin `e389edd3` without divergence from `40c28dbe`.
 
 ## 4. Raw archives
 

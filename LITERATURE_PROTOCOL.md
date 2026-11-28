@@ -14,7 +14,7 @@ Hypothesis numbers follow [`MAP.md`](MAP.md), *Hypotheses - state*: **H9** is th
 
 | Statement in the paper | Recorded in |
 |---|---|
-| the recorded protocol combined citation chasing, term searches, subscription indexes, Google Scholar and all four DEBS proceedings from 2023 through 2026, none of which contained a gating work | citation chasing: 4.5, 5.2-5.4; term searches: 4.1-4.4, 5.5, 5.6; subscription indexes: 5.7, 5.9; Google Scholar: 5.8; DEBS 2023-2026: 4.1, 5.10; the enumeration of the routes: 6 |
+| the recorded protocol combined citation chasing, term searches, subscription indexes, Google Scholar and all four DEBS proceedings from 2023 through 2026, none of which contained a gating work | citation chasing: 4.5, 5.2-5.4; term searches: 4.1-4.4, 5.5, 5.6; subscription indexes: 5.7, 5.9; Google Scholar: 5.8; target venue 2023-2026: 4.1, 5.10; the enumeration of the routes: 6 |
 | across the 21 entries of the protocol's state-sharing matrix, none matched both the substrate unit and the compiler-established identity | the two-part test: 2.2; the 21 entries and how they are counted: 7.2 |
 | this directed review does not establish absence universally | the limits: 9 |
 | coverage is English-language apart from one cited Polish work | 9.3 |
@@ -133,15 +133,15 @@ No route is a single forward-citation sweep.
 
 ### 4.1. Route A - venue scan
 
-**Goal:** find direct competition in the target venue. **Corpus:** the DEBS 2025 proceedings (38,805 lines of text) and the DEBS 2026 proceedings (23,569 lines). **Method:**
+**Goal:** find direct competition in the target venue. **Corpus:** the venue's 2025 proceedings (38,805 lines of text) and its 2026 proceedings (23,569 lines). **Method:**
 
 ```bash
-pdftotext -q debs2025-Proceedings.pdf debs2025.txt
-pdftotext -q debs2026-Proceedings.pdf debs2026.txt
-grep -o -i -F "<term>" debs2025.txt | wc -l     # occurrences, not lines
+pdftotext -q venue2025-Proceedings.pdf venue2025.txt
+pdftotext -q venue2026-Proceedings.pdf venue2026.txt
+grep -o -i -F "<term>" venue2025.txt | wc -l     # occurrences, not lines
 ```
 
-| Term | DEBS 2025 | DEBS 2026 |
+| Term | 2025 volume | 2026 volume |
 |---|---:|---:|
 | `n-synchronous` | 0 | 0 |
 | `clock calculus` | 0 | 0 |
@@ -172,16 +172,16 @@ grep -o -i -F "<term>" debs2025.txt | wc -l     # occurrences, not lines
 | `materializ*` | 6 | 2 |
 | `sharing` | 30 | 54 |
 
-Counts are occurrences (`grep -o`). An earlier count of 28 for `sharing` in DEBS 2025 counted lines; both are correct for their definitions.
+Counts are occurrences (`grep -o`). An earlier count of 28 for `sharing` in the 2025 volume counted lines; both are correct for their definitions.
 
 Every isolated hit was read in context:
 
-- `Lustre` (DEBS 2025) - a mention in the related work of a paper on query portability, next to the stream calculus of Soule et al. (matrix B5); not a clock-calculus paper.
-- `StreamIt` (DEBS 2025) - one reference in the same paper plus its bibliography entry (matrix C1).
-- `interleav*` (DEBS 2025) - interleaving of matches in a CEP `AND` operator, of state counters and of "stations"; none means interleaving samples of streams with a rational rate ratio.
-- `query merging` (DEBS 2026) - only a bibliography entry pointing to ISQM (matrix B1).
+- `Lustre` (2025 volume) - a mention in the related work of a paper on query portability, next to the stream calculus of Soule et al. (matrix B5); not a clock-calculus paper.
+- `StreamIt` (2025 volume) - one reference in the same paper plus its bibliography entry (matrix C1).
+- `interleav*` (2025 volume) - interleaving of matches in a CEP `AND` operator, of state counters and of "stations"; none means interleaving samples of streams with a rational rate ratio.
+- `query merging` (2026 volume) - only a bibliography entry pointing to ISQM (matrix B1).
 
-The DEBS 2023 and 2024 volumes, and a review of all four tables of contents, were added in the extension (5.10).
+The 2023 and 2024 volumes, and a review of all four tables of contents, were added in the extension (5.10).
 
 ### 4.2. Route B - backward sweep over the corpus
 
@@ -223,7 +223,7 @@ The queries cover the identity (D1, D6), the canonicalization technique (D2, D3)
 
 **Backward:** the related-work sections and bibliographies of three nodes of highest degree in their lines were read: Cohen et al., *N-Synchronous Kahn Networks* (POPL 2006, matrix A1), ISQM (EDBT 2023, B1) and the stream-processing optimization catalog of Hirzel et al. (CSUR 2014, B4). From A1 came the Lustre line (A4), SIGNAL/Polychrony (A8) and the delimitation against SDF and StreamIt (A6, C1, C2); from B1 the context of containment-based merging (SPES, EQUITAS) and the signature line of sharing; from B4 the canonical names of the optimizations.
 
-**Forward, from the venue bibliographies:** a lead in the DEBS 2026 bibliography ("operator placement ... often combined with query reordering, prefix sharing, and merging for multi-query workloads") led to B1 and B2; a lead in DEBS 2025 ("operator merging is successful in ...") led to B3. Reading B3 in context showed that "operator merging" there means fusing logical operators into physical ones under the same partitioning key, to avoid serialization cost - fusion in the vocabulary of B4, not sharing between queries.
+**Forward, from the venue bibliographies:** a lead in the bibliography of the 2026 volume ("operator placement ... often combined with query reordering, prefix sharing, and merging for multi-query workloads") led to B1 and B2; a lead in the bibliography of the 2025 volume ("operator merging is successful in ...") led to B3. Reading B3 in context showed that "operator merging" there means fusing logical operators into physical ones under the same partitioning key, to avoid serialization cost - fusion in the vocabulary of B4, not sharing between queries.
 
 ## 5. Extension - the resource axis (2026-08-24 and 2026-08-25)
 
@@ -274,7 +274,7 @@ Reading FunShare (ICDE 2026), found by the chase from iShare, surfaced two works
 
 ### 5.5. Phrase sweeps on axis A
 
-**First sweep (2026-08-24), Semantic Scholar**, years 2020-2026, phrase `sharing materialized state across continuous queries`. Semantic Scholar search is semantic and ranked. It returned two works visible from neither chase: ISQM and the DEBS 2024 best paper µWheel. ISQM was already in the first-pass corpus (matrix B1); the sweep confirmed it, and its assessment under the axis-A questions was new. ISQM cites neither Shared Arrangements nor Noria (its 49-item bibliography was checked in full text), so no chase from them reaches it.
+**First sweep (2026-08-24), Semantic Scholar**, years 2020-2026, phrase `sharing materialized state across continuous queries`. Semantic Scholar search is semantic and ranked. It returned two works visible from neither chase: ISQM and µWheel, a 2024 best paper of the venue. ISQM was already in the first-pass corpus (matrix B1); the sweep confirmed it, and its assessment under the axis-A questions was new. ISQM cites neither Shared Arrangements nor Noria (its 49-item bibliography was checked in full text), so no chase from them reaches it.
 
 **Second sweep (2026-08-25), seventeen phrases.** Semantic Scholar refused every request without an API key (HTTP 429, six attempts), so the sweep ran on **OpenAlex** (exact phrase over full text, `search="phrase"`) and **DBLP** (title search, prefix-AND, computer science only). This is a different instrument: the phrase of the first sweep returns **0** exact hits in OpenAlex although Semantic Scholar returned ISQM and µWheel for it. The counts of the two sweeps are therefore not comparable. A ranked OpenAlex variant without quotes was rejected: for `shared operator state` it returned 4,744 records led by shared scooters, electric-vehicle charging and telerobotics.
 
@@ -418,7 +418,7 @@ Six named works reachable only through IEEE subscription access were obtained th
 
 NebulaStream had been expected to be the closest of the six. Its "runtime compute caching" is a thread-local buffer of pointers to window slices, measured on single queries; its multi-query scaling compares work stealing with work dealing; ISQM is cited once, in the introduction. A full-text search gives one hit for `query merg*` (that bibliography title) and zero for `subexpression`, `equivalent quer` and `shared operator`.
 
-### 5.10. Four DEBS volumes, 2023-2026 (2026-08-25)
+### 5.10. Four volumes of the target venue, 2023-2026 (2026-08-25)
 
 The four complete proceedings of the target venue were reviewed: all four tables of contents in full, plus a term screen over both axes. No earlier route had covered the 2023 and 2024 volumes.
 
@@ -437,7 +437,7 @@ The paper counts the protocol two ways. By **recorded route** there are six:
 
 | Route | Content | Sections |
 |---|---|---|
-| (i) venue scan | DEBS 2023-2026 tables of contents and term screen; term counts over DEBS 2025 and 2026 | 4.1, 5.10 |
+| (i) venue scan | tables of contents and term screen of the target venue, 2023-2026; term counts over its 2025 and 2026 volumes | 4.1, 5.10 |
 | (ii) backward sweep | the Beatty-apparatus terms over the full text of the thirty nearest works | 4.2 |
 | (iii) symmetric sweep | the clock-calculus terms over the database and stream works | 4.3 |
 | (iv) full-text search queries | six recorded queries D1-D6 | 4.4 |
@@ -456,7 +456,7 @@ By **matching mode** - which index matched what, and how - the result converges 
 | 6 | IEEE Xplore, all metadata | 5.7 |
 | 7 | ACM DL, full text | 5.7 |
 | 8 | Google Scholar, by hand | 5.8 |
-| 9 | the four DEBS volumes | 5.10 |
+| 9 | the four volumes of the target venue | 5.10 |
 
 The working record of the extension enumerated its nine approaches slightly differently: Scopus and IEEE Xplore as one approach, and the acquisition and reading of the six paywalled works as a separate one. That count, too, is nine; the list above follows the paper, which counts search modes and treats the paywalled works as part of route (vi). None of the nine produced a gating work.
 
@@ -487,7 +487,7 @@ The working record of the extension enumerated its nine approaches slightly diff
 |---|---|---|---|---|
 | B1 | Chaudhary, Karimov, Zeuch, Markl, *Incremental Stream Query Merging* (ISQM), EDBT 2023 | merges streaming queries despite syntactic and structural differences: rewrite to normal form, semantic signatures, equivalence by an SMT solver; incremental, for ad-hoc queries | no rate algebra and no positional interleave; more general than R2, which covers only sibling order in `STREAM_ADD` | high for R2 as a technique, none for the rate algebra |
 | B2 | Kolchinsky, Schuster, *Real-Time Multi-Pattern Detection*, SIGMOD 2019 | shared subexpressions between CEP patterns | event patterns, not rates | low |
-| B3 | Schmitz et al., DEBS 2025 (hybrid batch-stream workloads) | empirical characterization of production Flink queries | "operator merging" is fusion of logical into physical operators, not sharing between queries | low |
+| B3 | Schmitz et al., 2025 (hybrid batch-stream workloads) | empirical characterization of production Flink queries | "operator merging" is fusion of logical into physical operators, not sharing between queries | low |
 | B4 | Hirzel, Soule, Schneider, Gedik, Grimm, *A Catalog of Stream Processing Optimizations*, CSUR 2014 | named optimizations with safety and profitability conditions | R1 falls under operator reordering, R2 under redundancy elimination; the safety conditions of R1 are an instance of the catalog's | mandatory citation |
 | B5 | Soule et al., *A Universal Calculus for Stream Processing Languages* (Brooklet), ESOP 2010 | a common calculus with proofs of transformation equivalence | a calculus over operators and state, without rate or sample position | medium |
 | B6 | Krishnamurthy, Wu, Franklin, *On-the-Fly Sharing for Streamed Aggregation*, SIGMOD 2006 | sharing aggregates with different periodic windows and predicates without upfront MQO | time windows, not rational rates; dynamic sharing | medium |
@@ -542,8 +542,8 @@ The test of 2.2 applied to the works on the sharing axis. **The figure 21 counts
 | 11 | Hamlet, SIGMOD 2021 | aggregates of event trends | runtime; whether to share is decided adaptively | the sharpest existing argument against a compile-time sharing decision, backed by measurement | L |
 | 12 | BigSubs / CloudViews (Jindal et al.), PVLDB 2018 | subexpressions selected for materialization at datacenter scale | offline, from workload history | the industrial anchor of the problem | L |
 | 13 | Snowflake Dynamic Tables / Delayed View Semantics, SIGMOD Companion 2025 | a materialized view with a declared staleness bound (target lag) | the system decides when to refresh | on axes A and B at once; the nearest industrial counterpart of the paper's observability split | L |
-| 14 | µWheel, DEBS 2024 | aggregates in a hierarchy of time wheels, independent of the query | no per-query decision | dissolves the identity question instead of answering it | L |
-| 15 | Safe Shared State, DEBS 2024 | a **machine resource** - connection pool, dictionary table, LRU; typed API | declared by the programmer; safety guaranteed by the host-language compiler | a resource is shared, not a maintained result | L |
+| 14 | µWheel, 2024 | aggregates in a hierarchy of time wheels, independent of the query | no per-query decision | dissolves the identity question instead of answering it | L |
+| 15 | Safe Shared State, 2024 | a **machine resource** - connection pool, dictionary table, LRU; typed API | declared by the programmer; safety guaranteed by the host-language compiler | a resource is shared, not a maintained result | L |
 | 16 | SHARP, arXiv 2025 | partial matches indexed by the set of patterns that share them | runtime; above a budget a cost model **drops** a subset | a completeness contrast: the paper's value equivalence admits no such variable | L |
 | 17 | Olteanu, *Recent Increments in Incremental View Maintenance*, 2024 | survey | - | outside the sharing cell; anchors the IVM canon | L |
 | 18 | DBSP, PVLDB 2023 | nothing shared between queries; "sharing" occurs in the text only in the bibliography | the compiler, over one program - syntactic incrementalization without heuristics | occupies "compiler over one program" for incrementalization, without sharing | L |
@@ -616,7 +616,7 @@ These limits concern the positioning of the paper, not its results.
 | Buck, UCB/ERL M93/69 | sought, not obtained (9.3) |
 | Feldera, the industrial continuation of DBSP, as a separate paper | not found; DBSP itself read in full (7.2, entry 18) |
 | Materialize as a separate system description | not found; its mechanism is described by Shared Arrangements (7.2, entry 1) |
-| RisingWave, a full version | not found; the four-page DEBS 2022 description is the version read |
+| RisingWave, a full version | not found; the four-page 2022 conference description is the version read |
 
 The leads raised by the first pass (FlowLog, DBSP/Feldera, AStream/AJoin, SPES and EQUITAS, the Buck dissertation) were all assessed in the extension; only the Buck dissertation remained open.
 
@@ -647,6 +647,6 @@ Systems were sought not only among databases and streaming platforms but among a
 | Simulink (`Rate Transition`, explicit sample times) | excluded by decision (3.3) |
 | Lingua Franca | cited, read in full |
 | Materialize | cited through Shared Arrangements; a separate description not found (9.4) |
-| RisingWave | cited (DEBS 2022 description); a full version not found (9.4) |
+| RisingWave | cited (2022 conference description); a full version not found (9.4) |
 | Apache Flink | cited; its state stores covered by a peer-reviewed description (3.3) |
 | Kafka Streams state stores (added by the extension) | excluded by decision (3.3) |

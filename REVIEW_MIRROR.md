@@ -71,7 +71,7 @@ The form has no file-exclusion field, so a mirror carries the whole pinned tree
 and differs from it only by redaction and by that image removal. Anything that must not be published has
 to be handled by a term, or by a commit -- and a commit changes the pin.
 Full operational detail, including the term list this artifact was redacted
-with, is in `paper-arXiv/debs/procedura_anonimizacji.md`.
+with, is in `paper-arXiv/<paper>/procedura_anonimizacji.md`.
 
 Inspect the rendered mirror and its downloadable archive for every configured
 term. Automatic owner redaction is not enough: manifests and shell scripts
@@ -92,7 +92,7 @@ anchoring on the repository name alone; verified against the redacted manifest.
 ## Paper integration
 
 After all mirrors exist, replace the placeholders in
-`paper-arXiv/debs/references.bib` with the randomized URLs. Cite the artifact
+`paper-arXiv/<paper>/references.bib` with the randomized URLs. Cite the artifact
 entry point plus the experiment mirror; expose the engine and the documentation
 mirror from the entry point. Keep the full revisions visible in the anonymized
 manifest. Do not claim availability before the acceptance trial below passes.
@@ -159,7 +159,7 @@ availability and integrity of the delivered bytes. The claim that step 5 support
 
 A pin moves forward only, one source repository at a time, and the package must not declare a revision its mirror does not serve. `bin/move_pin.sh` does the local part; the mirror and the trial stay manual. The paper pin is an annotated tag, `artifact/632` since 2026-11-22; it moves to a new annotated tag, never by re-tagging and never with this procedure, and the earlier tags stay as the record of earlier trials.
 
-1. **Dry run.** Copy the term list of `paper-arXiv/debs/procedura_anonimizacji.md` (section 4) to a file outside every repository and run `RDB_REDACTION_TERMS_FILE=<file> bin/move_pin.sh <repository> <new-sha>`. It needs a local clone of the source repository next to this one (or `RDB_SOURCES`) holding both revisions. It must end with `RESULT: dry run, 0 finding(s), 0 skipped`. A text file of 1.2 MB or more without a `.gz` copy is a finding: fix it by a commit in the source repository and start again from the new SHA. Every file it lists under *identifying terms* goes on the search list of step 4; one that is also an input of the analytic path is named with a `note`, because the mirror will serve it redacted and `INPUTS.tsv` will give it the `masked` check.
+1. **Dry run.** Copy the term list of `paper-arXiv/<paper>/procedura_anonimizacji.md` (section 4) to a file outside every repository and run `RDB_REDACTION_TERMS_FILE=<file> bin/move_pin.sh <repository> <new-sha>`. It needs a local clone of the source repository next to this one (or `RDB_SOURCES`) holding both revisions. It must end with `RESULT: dry run, 0 finding(s), 0 skipped`. A text file of 1.2 MB or more without a `.gz` copy is a finding: fix it by a commit in the source repository and start again from the new SHA. Every file it lists under *identifying terms* goes on the search list of step 4; one that is also an input of the analytic path is named with a `note`, because the mirror will serve it redacted and `INPUTS.tsv` will give it the `masked` check.
 2. **Apply, commit, push** - only when step 3 can follow in the same session. `RDB_REDACTION_TERMS_FILE=<file> bin/move_pin.sh <repository> <new-sha> --apply` writes the four declarations of the pin (`MANIFEST.md` section 1, `bin/verify_pins.sh`, `bin/checkout.sh`, the table in *Sources and revisions* above), clones a fresh pinned workspace into a temporary directory and runs `verify_pins.sh snapshot` there. It then renews `INPUTS.tsv` with `bin/make_inputs.sh`: `reproduce_analytic.sh` runs over that workspace under `strace`, which records the inputs actually read and the counts to expect, and the new list replaces the old one only after `bin/review.sh` passes with it on a simulated mirror of the new pins. Products stay outside this repository. `--apply` needs the terms file and `strace`, and refuses to start while any of the five files has uncommitted changes. Commit those five files together with a paragraph in `MANIFEST.md` section 1 saying what the new revision adds, and push.
 3. **Re-point the mirrors** (external, by the mirror owner): the mirror of the moved repository to `<new-sha>` and `retractordb-artifact` to the commit of step 2. Automatic updates stay off and the term list stays as it is. `/api/repo/<id>/options` reports the `lastUpdateDate` that confirms the move.
 4. **Acceptance trial on the delta.** Steps 1, 4 and 5 of the trial above run in full; step 5 runs `bash bin/review.sh` against the live mirrors, so it fetches the renewed `INPUTS.tsv` of step 2. Steps 2 and 3 are narrowed to what moved: fetch every file of the delta singly through `/api/repo/<id>/file/<path>`, check that it equals its blob at the new pin except for redaction markers and contains none of the configured terms, and list the directories holding the delta through `/api/repo/<id>/files/?path=` against `git ls-tree` of the new pin, pacing the requests for the rate limit.

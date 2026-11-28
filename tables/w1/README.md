@@ -2,7 +2,7 @@
 
 Products of the trial described in
 [`../../bin/w1_trial/README.md`](../../bin/w1_trial/README.md).
-Requirement: `paper-arXiv/debs/done/plan-realizacji-K9b.md`, Step 5 §W-1.
+Requirement: `paper-arXiv/<paper>/done/plan-realizacji-K9b.md`, Step 5 §W-1.
 
 **Measurement machine:** `pi400`, kernel `6.8.0-2049-raspi-realtime`
 (PREEMPT_RT), `isolcpus=3 nohz_full=3 rcu_nocbs=3`, `/dev/shm` tmpfs 1.8 G.

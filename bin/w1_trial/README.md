@@ -1,7 +1,7 @@
 # W-1 — run-autonomy conformance trial
 
 This directory checks **empirically** requirement W-1 of
-`paper-arXiv/debs/done/plan-realizacji-K9b.md`, Step 5: *a multi-day run must not
+`paper-arXiv/<paper>/done/plan-realizacji-K9b.md`, Step 5: *a multi-day run must not
 require the control host to stay powered on for that whole time*.
 
 The W-1 criterion is empirical, not declarative. Writing down "the script does

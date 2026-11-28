@@ -8,7 +8,7 @@
 #
 # DIR is a clean pinned workspace from bin/checkout.sh (clones, with history);
 # for --remeasure it also holds a clone of rdb-binaries at its MANIFEST.md pin.
-# The terms file is the list of paper-arXiv/debs/procedura_anonimizacji.md
+# The terms file is the list of paper-arXiv/<paper>/procedura_anonimizacji.md
 # section 4, one extended regular expression per line, kept outside every
 # repository; the terms identify the author and are never printed.
 #
