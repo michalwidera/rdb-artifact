@@ -475,8 +475,9 @@ The R593 W8 archive exceeds GitHub's 100 MB per-file limit and, unlike the paper
    three-day K26v3 run. A trial segment lasts ~76 s, so the trial says that the
    chain survives reboots and an absent host, not that a particular campaign will
    fit inside the thermal window.
-5. The DOI is not yet assigned — decision D-2: after the decision to submit the
-   paper.
+5. The DOI is not yet assigned — decision D-2: after the paper is accepted, before
+   its camera-ready version. During double-blind review the anonymous mirrors serve
+   instead, since a public archival record names the author.
 6. `paper-arXiv` is pinned but **unreachable for an outsider** and will stay so
    until review (D-6). There is one practical consequence: you cannot check
    whether the pinned revision of the paper corresponds to the one you are

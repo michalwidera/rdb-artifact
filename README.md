@@ -80,7 +80,7 @@ The repository was created as step **K9b** of the research plan
 * five frozen reviewer mirrors — **done**: four created on 2026-08-26 and the bundles mirror `retractordb-binaries` on 2026-11-09, which took the place of the Polish documentation mirror (the free plan of the service allows five); checked without credentials and valid until 2027-08-25; the full verdict, the omissions and the checksums are recorded in [`MIRROR_TRIAL.md`](MIRROR_TRIAL.md);
 * the analytic path from the reviewer mirror without git (`bin/review.sh`) — **done**, run against the live experiment mirror and, on 2026-11-08, from the ZIP of the re-pointed `retractordb-artifact` mirror alone (*Seventh trial* of [`MIRROR_TRIAL.md`](MIRROR_TRIAL.md));
 * remeasurement of the deterministic quantities from prebuilt engine bundles (`bin/review.sh --remeasure`, bundles in `rdb-binaries`) — **done** on x86_64 and aarch64 against a simulated mirror of the pins on 2026-11-08, and on 2026-11-09 on both platforms from the mirrors alone (*Eighth trial* of [`MIRROR_TRIAL.md`](MIRROR_TRIAL.md));
-* open: the DOI (decision D-2), before the paper is submitted.
+* open: the DOI (decision D-2), after the paper is accepted and before its camera-ready version; during double-blind review the anonymous mirrors serve instead, since a public archival record names the author.
 
 The paper repository `paper-arXiv` is pinned but **private until review** and is
 **not needed for reproduction** (decision D-6) — see
@@ -91,5 +91,5 @@ before treating an absence as a fault.
 
 ## License and citation
 
-See [`CITATION.cff`](CITATION.cff). A DOI will be assigned before the paper is
-submitted (decision D-2 of the K9b plan).
+See [`CITATION.cff`](CITATION.cff). A DOI will be assigned after the paper is
+accepted, before its camera-ready version (decision D-2 of the K9b plan).
