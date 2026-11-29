@@ -15,7 +15,7 @@ current HEAD. This is a separate axis from the historical campaign provenance of
 | `retractordb` | `https://github.com/michalwidera/retractordb.git` | `a11f1a1ddeb3f6e3ec1e0ba5d577145ed99a1d8d` | engine and fixed tooling | `retractordb-engine` |
 | `rdb-experiment` | `https://github.com/michalwidera/rdb-experiment.git` | `65fbcf1d806562bdbc71e849260b4d7fef9f338f` | campaigns and data | `retractordb-experiment` |
 | `documentation-rdb` | `https://github.com/michalwidera/documentation-rdb.git` | `e433a8d07ce690f55acb966e0ef9d5ca9351d8d3` | EN documentation (derived) | `documentation-rdb` |
-| `rdb-binaries` | `https://github.com/michalwidera/rdb-binaries.git` | `f00dddabeeb92c68573b35f3bbd1697128d217df` | prebuilt engine bundles for `--remeasure` (§7) | `retractordb-binaries` |
+| `rdb-binaries` | `https://github.com/michalwidera/rdb-binaries.git` | `bc3b10121e385efa958fb6a4fb0b76136d336daf` | prebuilt engine bundles for `--remeasure` (§7) | `retractordb-binaries` |
 | `paper-arXiv` | `https://github.com/michalwidera/paper-arXiv.git` | `3acd046e86b78aa60f58d702a675563386e1c266` — tag `artifact/632` | paper and research plan — **optional, private until review** (D-6) | — not mirrored |
 
 The `rdb-artifact` repository is the entry point, so it does not pin its own SHA
@@ -530,14 +530,14 @@ Each bundle is one profile of the H9 campaign (`rdb-experiment/results_20261103_
 
 | Archive | Profile | Architecture | SHA-256 |
 |---|---|---|---|
-| `rdb-7e5659f4c070-h9-DEFAULT-linux-aarch64.tar.gz` | DEFAULT | aarch64 | `4d0b7b6580cc54fd0d2f36b0ecf736b76c0d57c07d34442ad3c8cf9808ae7eea` |
-| `rdb-7e5659f4c070-h9-NO_R2_CANON-linux-aarch64.tar.gz` | NO_R2_CANON | aarch64 | `dc3aba045fc1d098af47d2ac24dc46046442a9fec1a9c649f5e60c51df3911cf` |
-| `rdb-7e5659f4c070-h9-NO_R1_FACTOR-linux-aarch64.tar.gz` | NO_R1_FACTOR | aarch64 | `f8894f79389277bf1dfe82e0c9bf5808e9ee6f657818d85de59861c60b926a61` |
-| `rdb-7e5659f4c070-h9-NO_R1_NO_R2-linux-aarch64.tar.gz` | NO_R1_NO_R2 | aarch64 | `4f41d8ac5ad98bbdc1e92edc8d6c82c7426376686b365b9e2ac4b4eb0e6ca03e` |
-| `rdb-7e5659f4c070-h9-DEFAULT-linux-x86_64.tar.gz` | DEFAULT | x86_64 | `d04e34cc32720d2f5bf14ad85ed4b51958c007002d0f3860eeb220bd0cf111d7` |
-| `rdb-7e5659f4c070-h9-NO_R2_CANON-linux-x86_64.tar.gz` | NO_R2_CANON | x86_64 | `1035425add4f2edfa1b6cc780d632d34d38182c65b8e52c9c8ccc009c154b066` |
-| `rdb-7e5659f4c070-h9-NO_R1_FACTOR-linux-x86_64.tar.gz` | NO_R1_FACTOR | x86_64 | `025fa2f865ce048c72d565363c35d8f9ef570cbf75c1870e9d7e548ceb8da43b` |
-| `rdb-7e5659f4c070-h9-NO_R1_NO_R2-linux-x86_64.tar.gz` | NO_R1_NO_R2 | x86_64 | `85422d1e940acc57199c75390c747ec6622cfe529cfd3d3a1762273a95d8db46` |
+| `rdb-a11f1a1ddeb3-h9-DEFAULT-linux-aarch64.tar.gz` | DEFAULT | aarch64 | `740a7063d6449fd120af1794c10cd142fcb715d70b110e037fb84d38ed1029e1` |
+| `rdb-a11f1a1ddeb3-h9-NO_R2_CANON-linux-aarch64.tar.gz` | NO_R2_CANON | aarch64 | `5503bb2ade75a34c3594886a8d6acce0a71f3ada843675d4c93e556d56367a7a` |
+| `rdb-a11f1a1ddeb3-h9-NO_R1_FACTOR-linux-aarch64.tar.gz` | NO_R1_FACTOR | aarch64 | `ef40e6219ac81e27e9600522b099bc9965f1bcfb1263b32dda05c2a57457ae3b` |
+| `rdb-a11f1a1ddeb3-h9-NO_R1_NO_R2-linux-aarch64.tar.gz` | NO_R1_NO_R2 | aarch64 | `7186d6447221f6ec695e51d17251c4429c86e38ee88c75fce00a3c120b983226` |
+| `rdb-a11f1a1ddeb3-h9-DEFAULT-linux-x86_64.tar.gz` | DEFAULT | x86_64 | `31643cf443144f781220a7d5474f26e32630d997e2d8d98cfa6eb5a224fd73c2` |
+| `rdb-a11f1a1ddeb3-h9-NO_R2_CANON-linux-x86_64.tar.gz` | NO_R2_CANON | x86_64 | `1236f5137f656c431620f84cffe82d5a418402a83cc74ec7b4a162462d5deb7d` |
+| `rdb-a11f1a1ddeb3-h9-NO_R1_FACTOR-linux-x86_64.tar.gz` | NO_R1_FACTOR | x86_64 | `36a4dfc6ac9bdd0b35cd7e2dd0521e736d6eee94babbe20a0f2c3076d6d827e7` |
+| `rdb-a11f1a1ddeb3-h9-NO_R1_NO_R2-linux-x86_64.tar.gz` | NO_R1_NO_R2 | x86_64 | `f1ffc0439d5f7a68f0bdb2719026e800d9cbb4603a5a97cc4c6986cd26d1c999` |
 
 The archives sit in `rdb-binaries` under the directory named by the full engine SHA, with `SHA256SUMS` and each bundle's `build-info.txt` beside them. `bin/reproduce_remeasure.sh` takes the four bundles of the machine's architecture and accepts a bundle only when its SHA-256 equals this table, each of its three binaries reports the engine pin in `--help` (`bin/verify_binary.sh`) and `xretractor --build-info` equals the profile row byte for byte. Any other bundle stops the run before anything is measured, with the reason named: a SHA-256 that differs, a revision that differs, or the switches that differ.
 
