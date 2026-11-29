@@ -89,7 +89,7 @@ context, never as evidence of the present performance boundary.
 None of these carries a claim of the paper on its own; `MANIFEST.md` §4.3 lists
 their archives. The R593 rows are the control replication of retractordb #593 on
 newer engine revisions; R618 re-checks the paper's products on the engine pin `16c516f9` against `e389edd3`, and R618 K18c is the 360 Hz anchor the paper text calls the
-current revision. R631 re-checks them on the engine pin `758be53b` against `16c516f9`, and R631 K18d re-measures the 360 Hz anchor on that pin. R648 re-checks them on the engine pin `7e5659f4` against `758be53b`, and R648 K18e re-measures the 360 Hz anchor on that pin; the pinned paper text (`artifact/632`) still cites R618 K18c. The other rows are engine-development measurements of
+current revision. R631 re-checks them on the engine pin `758be53b` against `16c516f9`, and R631 K18d re-measures the 360 Hz anchor on that pin. R648 re-checks them on the engine pin `7e5659f4` against `758be53b`, and R648 K18e re-measures the 360 Hz anchor on that pin. R651 re-checks them on the engine pin `a11f1a1d` against `7e5659f4`; the anchor was not re-measured there, and R648 K18e carries over to that pin (`MANIFEST.md` §3). The pinned paper text (`artifact/632`) still cites R618 K18c. The other rows are engine-development measurements of
 retractordb #376, #600, #603 and #607 on a use-case corpus that is not yet
 published; their READMEs say so, and only checksum indexes of their raw data are
 in the repository.
@@ -106,7 +106,8 @@ in the repository.
 | `results_20261121_R631` | R631 | Do the paper's products carry over from engine `16c516f9` to `758be53b` (Lean proofs of the plan composition, R1 guard for `VAR`, deinterleave interval validation)? | **control** — confirmed: K24e and K24f byte for byte on both seeds, backward-compatibility check without unaccepted divergence in seven groups (709 plans), 27 of 27 examples identical with the optimizer switches on and off, proof mode 86 of 86 |
 | `results_20261122_R631_K18d` | R631 K18d | Replay stability, round-trip exactness and the 360 Hz timing anchor on the engine pin `758be53b` | **superseded as the engine-pin anchor by R648 K18e** — replay 67 files without difference, round-trip exact, 360 Hz with 19,999 intervals, E1 median 870.6 us, queue-emission max 1372.4 us (49.4% of the slot budget); not cited by the paper |
 | `results_20261124_R648` | R648 | Do the paper's products carry over from engine `758be53b` to `7e5659f4` (layer A of the Lean proofs, arithmetic range corrections #635 to #647)? | **control** — confirmed: K24e and K24f byte for byte on both seeds, backward-compatibility check without unaccepted divergence in seven groups (712 plans), 27 of 27 examples identical with the optimizer switches on and off, proof mode 118 of 118 |
-| `results_20261124_R648_K18e` | R648 K18e | Replay stability, round-trip exactness and the 360 Hz timing anchor on the engine pin `7e5659f4` | **current on the engine pin** — replay 67 files without difference, round-trip exact, 360 Hz with 19,999 intervals, E1 median 864.4 us, queue-emission max 1363.7 us (49.1% of the slot budget); not yet cited by the paper |
+| `results_20261124_R648_K18e` | R648 K18e | Replay stability, round-trip exactness and the 360 Hz timing anchor on the engine pin `7e5659f4` | **current on the engine pin**, carried over without a new measurement to `a11f1a1d` (R651) — replay 67 files without difference, round-trip exact, 360 Hz with 19,999 intervals, E1 median 864.4 us, queue-emission max 1363.7 us (49.1% of the slot budget); not yet cited by the paper |
+| `results_20261128_R651` | R651 | Do the paper's products carry over from engine `7e5659f4` to `a11f1a1d` (Θ and ~Θ proved over every input the compiler accepts, Lean v4.36.0)? | **control** - confirmed: K24e and K24f byte for byte on both seeds, backward-compatibility check without unaccepted divergence in seven groups (715 plans), 27 of 27 examples identical with the optimizer switches on and off, proof mode 126 of 126 |
 | `results_20261104_R376` | R376 | retractordb #376: slot delay when a client connects, before and after #283 | **control** — engine-development measurement on the unpublished use-case corpus |
 | `results_20261107_R376b` | R376b | retractordb #376: repetition of one family of R376 | **control** — engine-development measurement on the unpublished use-case corpus |
 | `results_20261104_R600` | R600 | retractordb #600: releasing an abandoned client queue off the slot thread | **control** — engine-development measurement on the unpublished use-case corpus |
@@ -208,16 +209,29 @@ counterpart).
 | `ShiftMatching` | rate-matched shift (R1) | 5 | 0 | 6 |
 | `CausalShift` | R1 extended to causal shift, logical origins and record availability | 13 | 0 | 0 |
 | `InterleaveTailExact` | exactness of the interleave tail as an availability bound, and its closed form | 5 | 0 | 14 |
-| `StartupBoundaries` | exactness of the startup boundaries of Table 1 for an affine read map: sum, difference, deinterleaving (Θ and ~Θ), AGSE window, projection | 22 | 0 | 10 |
+| `StartupBoundaries` | exactness of the startup boundaries of Table 1 for an affine read map: sum, difference, deinterleaving (Θ and ~Θ), AGSE window, projection; the interval relation of the deinterleaves derived from the compiler's interval rule | 24 | 0 | 10 |
 | `PlanComposition` | composition of the boundaries in a plan: exact logical origins, least admissible tails, tails monotone in the source tails | 5 | 0 | 3 |
-| `PlanInstances` | each row of Table 1 as a node of the plan model, with its tail and origin rules | 15 | 0 | 6 |
+| `PlanInstances` | each row of Table 1 as a node of the plan model, with its tail and origin rules; Θ and ~Θ over every input the compiler accepts | 18 | 0 | 6 |
 | `PlanValues` | composition of values: a rewrite that is R1-admissible at its frontier preserves records at every unchanged node downstream, public outputs included | 3 | 0 | 3 |
 | `CppArith` | the C++ arithmetic of `SOperations.hpp` as checked arithmetic: `int`, `int64`, `__int128` and `boost::rational<int>`, with `none` where C++ has undefined behaviour | 0 | 0 | 19 |
-| `EngineRules` | the functions of `SOperations.hpp` (helpers, read maps, startup rules) rewritten over that arithmetic: under explicit range conditions each rewrite gives `some` and equals the model's definition, saturated to `INT64_MAX` where the code saturates | 32 | 0 | 31 |
-| **total** | 233 theorems | **118** | **0** | **115** |
+| `EngineRules` | the functions of `SOperations.hpp` (helpers, read maps, startup rules) rewritten over that arithmetic: under explicit range conditions each rewrite gives `some` and equals the model's definition, saturated to `INT64_MAX` where the code saturates | 35 | 0 | 32 |
+| **total** | 242 theorems | **126** | **0** | **116** |
 
-Coverage is 118 of the 118 theorems that concern the engine (100.0%), as printed
-by `proof_drift` at the engine pin `7e5659f4`. At `758be53b` it was 86 of 86; layer A of
+Coverage is 126 of the 126 theorems that concern the engine (100.0%), as printed
+by `proof_drift` at the engine pin `a11f1a1d`. At `7e5659f4` it was 118 of 118;
+retractordb #651 adds 9 theorems, which carry the origin and tail rules of Θ and
+~Θ from an input with the interval of an interleave to every input the compiler
+accepts: `dehash_interval_inverse` and `theta_ratio_compiler` in
+`StartupBoundaries` derive the interval relation of the deinterleaves from the
+compiler's interval rule, `theta_leastTail_compiler`, `ntheta_leastTail_compiler`
+and `dehash_ticks` in `PlanInstances` and `thetaStartupLatencyCpp_exact_compiler`,
+`nthetaStartupLatencyCpp_exact_mod_compiler` and `dehash_hso` in `EngineRules`
+use it, and `dehash_target_pos` is a helper lemma, out of scope. The eight about
+the engine are tested by `ProofOracle.dehash_interval_inverse`,
+`ProofOracle.theta_leastTail_compiler` and `ProofOracle.ntheta_leastTail_compiler`,
+which compile RQL plans with Θ and ~Θ over a source and over a stream sum. That
+the compiler applies its interval rule rests on these tests, not on a proof. At
+`758be53b` it was 86 of 86; layer A of
 retractordb #634 adds 82 theorems in two files: `CppArith`, 19 lemmas of the checked
 arithmetic, all out of scope, and `EngineRules`, 32 about the engine, each with a
 test `ProofOracle.<f>Cpp_table` in `ut_proofOracle`, and 31 helper lemmas, out of
