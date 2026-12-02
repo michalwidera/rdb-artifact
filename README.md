@@ -23,7 +23,9 @@ not know where to start, read in this order:
    dates and counts, the nearest-work matrices and the limits of the review.
 7. [`roadmap/readme.md`](roadmap/readme.md) — **a guide to the paper itself**:
    where each claim is, what evidence backs it, what is context, the machine
-   status of the proofs, worked RQL examples and a vocabulary.
+   status of the proofs, worked RQL examples and a vocabulary. The ECG
+   pipeline of Section 3 is in
+   [`roadmap/examples.md`](roadmap/examples.md#example-ecg).
 
 ## What RetractorDB is
 

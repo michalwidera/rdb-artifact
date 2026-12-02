@@ -2,7 +2,7 @@
 
 RQL examples for the theorems listed in the [roadmap of the paper](readme.md). The plan fragments come from the compile mode `xretractor -c`. The record values were checked on the synthetic data described below. Terms are explained in the [vocabulary](vocabulary.md).
 
-The examples need no compiler. They use the prebuilt engine bundles of the engine pin `a11f1a1d` ([`MANIFEST.md`](../MANIFEST.md) §1), served by the mirror `retractordb-binaries` and listed with their SHA-256 sums in [`MANIFEST.md`](../MANIFEST.md) §7. Three of the four profiles are used: `DEFAULT` (both passes on), `NO_R1_FACTOR` (only `RDB_OPT_FACTOR_MATCHED_HASH_TIMEMOVES` off) and `NO_R2_CANON` (only `RDB_OPT_COMMUTATIVE_ADD` off). Take the bundle of your architecture, for example `rdb-a11f1a1ddeb3-h9-DEFAULT-linux-x86_64.tar.gz`, check its SHA-256 against §7 (`sha256sum`), unpack it, and use its `bin/xretractor`. `xretractor --help` prints the revision, and `xretractor --build-info` the switch settings, which equal the bundle's `build-info.txt`. The bundles also enable the probe `RDB_BENCH_PROBE`, which does not change values. All plans and values of this file were generated on 2026-11-28 with the x86_64 bundles of the earlier pin `7e5659f4` and re-checked on 2026-11-29 with those of `a11f1a1d`: the same plans, output values and exit codes for every listing and all three profiles.
+The examples need no compiler. They use the prebuilt engine bundles of the engine pin `a11f1a1d` ([`MANIFEST.md`](../MANIFEST.md) §1), served by the mirror `retractordb-binaries` and listed with their SHA-256 sums in [`MANIFEST.md`](../MANIFEST.md) §7. Three of the four profiles are used: `DEFAULT` (both passes on), `NO_R1_FACTOR` (only `RDB_OPT_FACTOR_MATCHED_HASH_TIMEMOVES` off) and `NO_R2_CANON` (only `RDB_OPT_COMMUTATIVE_ADD` off). Take the bundle of your architecture, for example `rdb-a11f1a1ddeb3-h9-DEFAULT-linux-x86_64.tar.gz`, check its SHA-256 against §7 (`sha256sum`), unpack it, and use its `bin/xretractor`. `xretractor --help` prints the revision, and `xretractor --build-info` the switch settings, which equal the bundle's `build-info.txt`. The bundles also enable the probe `RDB_BENCH_PROBE`, which does not change values. All plans and values of this file were generated on 2026-11-28 with the x86_64 bundles of the earlier pin `7e5659f4` and re-checked on 2026-11-29 with those of `a11f1a1d`: the same plans, output values and exit codes for every listing and all three profiles. The last section, the [ECG pipeline of Section 3](#example-ecg), is the exception: it illustrates the language rather than a theorem, and its values are those pinned in `bin/reproduce_remeasure.sh`.
 
 In the commands below use the path to the `xretractor` of the chosen bundle. Run each execution in a separate working directory with a copy of the listing and the input data.
 
@@ -253,3 +253,74 @@ SELECT * STREAM m2 FROM B+A
 ```
 
 Interval, origin and tail are the same. The projection of the full record keeps the field order of `FROM`, so on the same data the first record of `m1` has the values `(3, 4)` and the first record of `m2` has `(4, 3)`. In the plan with R2 on, the computations stay separate and every output keeps its own ordered schema.
+
+<a id="example-ecg"></a>
+## ECG example (Section 3): the feature pipeline with rate reduction
+
+Section 3 of the paper describes this program in prose and refers to the artifact for its text. It is the offload variant of the Pan-Tompkins-style feature pipeline on MIT-BIH record 205: the five stages of Section 3, followed by a de-interleave that sends the features upstream at one tenth of the input rate. It is an illustration on real data, not part of any campaign, and not a clinical detector.
+
+**Where the file is.** `examples/ecg/rec205_h10/rec205-offload.rql` in the engine pin `a11f1a1d` ([`MANIFEST.md`](../MANIFEST.md) §1), served by the mirror `retractordb-engine` at the same path. Its SHA-256 is `cacc712add42b09f8320c88e4ce75b239799d25b48bfe66b2e07e254d4c60761`, the value [`REMEASURE.tsv`](../REMEASURE.tsv) pins for it. The directory also holds `measure.sh` (one run) and `experiment.sh` (the gate over several run lengths). The input data are in the neighbouring directory `examples/ecg/rec205` (`rec205`, `bp_coef.txt`, `d_coef.txt`), which the program reads through relative paths. The variant without rate reduction and the filter coefficients are described in the documentation pin (mirror `documentation-rdb`, `usage-examples/ecg-visualization-mit-bih.md`).
+
+The program follows. The code lines are those of the file. The file's comments are in Polish, so they are replaced here with shorter English ones.
+
+```rql
+# Named results and compiler substrates stay in memory by default.
+DEFAULT VOLATILE
+
+DECLARE MLII INTEGER, V1 INTEGER STREAM ecg, 1/360 BINFILE '../rec205/rec205'
+DECLARE bp_coef INTEGER[25] STREAM bpf, 1 TEXTFILE '../rec205/bp_coef.txt'
+DECLARE d_coef INTEGER[5] STREAM df, 1 TEXTFILE '../rec205/d_coef.txt'
+
+# Reference: what the link would carry raw (both channels, full rate)
+SELECT ecg.MLII, ecg.V1 STREAM ecg_raw FROM ecg PERSISTENT
+
+SELECT ecg.MLII STREAM mlii FROM ecg
+
+# 1. Bandpass 5-15 Hz: 25-tap FIR convolution
+SELECT mlii[_]*bpf[_] STREAM bp_acc FROM mlii@(1,25)+bpf
+SELECT int(bp_acc[0]/1000) STREAM bp_out FROM SUMC(bp_acc)
+
+# 2. Differentiation: 5-tap FIR, the same idiom
+SELECT bp_out[_]*df[_] STREAM d_acc FROM bp_out@(1,5)+df
+SELECT int(d_acc[0]) STREAM d_out FROM SUMC(d_acc)
+
+# 3. Squaring (/1000 prevents int32 overflow)
+SELECT d_out[0]^2/1000 STREAM sq_out FROM d_out
+
+# 4. Moving-window integration over 30 samples (~83 ms), limits the band
+SELECT int(sq_out[0]) STREAM mwi FROM AVG(sq_out@(1,30))
+
+# 5. Adaptive threshold: moving average over 180 samples (0.5 s)
+SELECT int(mwi[0]) STREAM mwi_thr FROM AVG(mwi@(1,180))
+
+# Features: envelope and detection signal, full rate
+SELECT mwi[0]*5, (mwi[0]-mwi_thr[0]*2)*5 STREAM qrs_feat FROM mwi+mwi_thr
+
+# Stream sent upstream: 10x decimation
+SELECT * STREAM qrs_ship FROM qrs_feat&1/324 PERSISTENT
+```
+
+How to read it:
+
+* **Window in `FROM`.** In `@(h,w)`, `h` is the window step and `w` its signed size. The wildcard `[_]` takes its width from the schema of the `FROM` clause, that is the 25 slots the window over `mlii` brings there, so `mlii[_]*bpf[_]` forms the 25 products and `SUMC` adds them.
+* **Integer arithmetic.** `SUMC` and `AVG` over an `INTEGER` field give a `RATIONAL`, so each stage returns to `INTEGER` with an explicit `int`. Without the casts the denominators grow from stage to stage and the rational type overflows.
+* **De-interleave.** `&` selects a subsequence of records, without interpolation or filtering. Its argument is the interval of the stream that is **removed**: for 10x decimation of `1/360` it is `1/324`, because `(1/36 · 1/324) / (1/36 + 1/324) = 1/360` by equation (1). The selection is admissible only after stage 4 has limited the envelope band to about 12 Hz, below the 18 Hz Nyquist frequency of the sent stream.
+
+**Running it.** The run is paced in real time: 180,000 source slots (500 s of signal) take about 8 minutes. Put the `bin` directory of the `DEFAULT` bundle first on `PATH` (see the beginning of this file) and keep the relative layout of `examples/ecg/rec205` and `examples/ecg/rec205_h10`:
+
+```bash
+cd examples/ecg/rec205_h10
+./measure.sh 180000                              # one run, 500 s of signal
+./experiment.sh 36000 72000 108000 180000        # the gate, as reproduce_remeasure.sh runs it
+```
+
+The scripts print their messages in Polish. `bin/reproduce_remeasure.sh` (group `ecg`, [`REPRODUCE.md`](../REPRODUCE.md) §3) runs the same gate on the bundles and compares the result with these pinned values:
+
+| Source slots | Signal | `ecg_raw` records / bytes | `qrs_ship` records / bytes | Ratio | Tail deficit (records) |
+|---|---|---|---|---|---|
+| 36,000 | 100 s | 35,999 / 287,992 | 3,540 / 28,320 | 10.1692 | 59 |
+| 72,000 | 200 s | 71,999 / 575,992 | 7,140 / 57,120 | 10.0839 | 59 |
+| 108,000 | 300 s | 107,999 / 863,992 | 10,740 / 85,920 | 10.0558 | 59 |
+| 180,000 | 500 s | 179,999 / 1,439,992 | 17,940 / 143,520 | 10.0334 | 59 |
+
+In steady state the ratio is exactly 10 (90% less traffic). The excess over 10 is the startup tail of `qrs_ship`: a constant loss of 59 records (`O+W = 23+36`), the same at every run length. A loss that grew with the run would be a leak, not a tail.
