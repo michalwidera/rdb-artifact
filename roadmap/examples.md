@@ -1,8 +1,10 @@
 # Examples for the roadmap
 
-RQL examples for the theorems listed in the [roadmap of the paper](readme.md). The plan fragments come from the compile mode `xretractor -c`. The record values were checked on the synthetic data described below. Terms are explained in the [vocabulary](vocabulary.md).
+Use the RQL examples below to follow the [paper's argument](readme.md), or jump to the [supporting evidence by paper section](#examples-and-supporting-evidence). The plan fragments below come from `xretractor -c`. Definitions are in the [vocabulary](vocabulary.md).
 
-The examples need no compiler. They use the prebuilt engine bundles of the engine pin `a11f1a1d` ([`MANIFEST.md`](../MANIFEST.md) §1), served by the mirror `retractordb-binaries` and listed with their SHA-256 sums in [`MANIFEST.md`](../MANIFEST.md) §7. Three of the four profiles are used: `DEFAULT` (both passes on), `NO_R1_FACTOR` (only `RDB_OPT_FACTOR_MATCHED_HASH_TIMEMOVES` off) and `NO_R2_CANON` (only `RDB_OPT_COMMUTATIVE_ADD` off). Take the bundle of your architecture, for example `rdb-a11f1a1ddeb3-h9-DEFAULT-linux-x86_64.tar.gz`, check its SHA-256 against §7 (`sha256sum`), unpack it, and use its `bin/xretractor`. `xretractor --help` prints the revision, and `xretractor --build-info` the switch settings, which equal the bundle's `build-info.txt`. The bundles also enable the probe `RDB_BENCH_PROBE`, which does not change values. All plans and values of this file were generated on 2026-11-28 with the x86_64 bundles of the earlier pin `7e5659f4` and re-checked on 2026-11-29 with those of `a11f1a1d`: the same plans, output values and exit codes for every listing and all three profiles. The last section, the [ECG pipeline of Section 3](#example-ecg), is the exception: it illustrates the language rather than a theorem, and its values are those pinned in `bin/reproduce_remeasure.sh`.
+## Running the RQL examples
+
+The examples need no compiler. They use the prebuilt engine bundles of the engine pin `a11f1a1d` ([`MANIFEST.md`](../MANIFEST.md) §1), served by the mirror `retractordb-binaries` and listed with their SHA-256 sums in [`MANIFEST.md`](../MANIFEST.md) §7. Three of the four profiles are used: `DEFAULT` (both passes on), `NO_R1_FACTOR` (only `RDB_OPT_FACTOR_MATCHED_HASH_TIMEMOVES` off) and `NO_R2_CANON` (only `RDB_OPT_COMMUTATIVE_ADD` off). Take the bundle of your architecture, for example `rdb-a11f1a1ddeb3-h9-DEFAULT-linux-x86_64.tar.gz`, check its SHA-256 against §7 (`sha256sum`), unpack it, and use its `bin/xretractor`. `xretractor --help` prints the revision, and `xretractor --build-info` the switch settings, which equal the bundle's `build-info.txt`. The bundles also enable the probe `RDB_BENCH_PROBE`, which does not change values. The plans and values in the R1 and R2 examples below were generated on 2026-11-28 with the x86_64 bundles of the earlier pin `7e5659f4` and re-checked on 2026-11-29 with those of `a11f1a1d`: the same plans, output values and exit codes for every listing and all three profiles. The [ECG example](#example-ecg) uses the values pinned in `bin/reproduce_remeasure.sh`.
 
 In the commands below use the path to the `xretractor` of the chosen bundle. Run each execution in a separate working directory with a copy of the listing and the input data.
 
@@ -212,7 +214,7 @@ od -An -v -td4 m1
 od -An -v -td4 m2
 ```
 
-In both bundles both outputs hold 47 records each with the values `5, 10, 15, …, 235`. In the F9-R2 campaign, with `Q = 8` monitors in two forms, this mechanism gives a 50.0% reduction in logical materialization-write bytes per public record against the ablation (Table 3, Section 8) and a twofold fall of the work counter (campaign record, [Moved out of the 10 pt paper](readme.md#moved-out-of-the-paper)).
+In both bundles both outputs hold 47 records each with the values `5, 10, 15, …, 235`. In the F9-R2 campaign, with `Q = 8` monitors in two forms, this mechanism gives a 50.0% reduction in logical materialization-write bytes per public record against the ablation (Table 3, Section 8) and a twofold fall of the work counter ([calculation from the campaign counts](#sharing-counts)).
 
 ### Counterexample with a shift and a different logical origin
 
@@ -324,3 +326,163 @@ The scripts print their messages in Polish. `bin/reproduce_remeasure.sh` (group 
 | 180,000 | 500 s | 179,999 / 1,439,992 | 17,940 / 143,520 | 10.0334 | 59 |
 
 In steady state the ratio is exactly 10 (90% less traffic). The excess over 10 is the startup tail of `qrs_ship`: a constant loss of 59 records (`O+W = 23+36`), the same at every run length. A loss that grew with the run would be a leak, not a tail.
+
+## Examples and supporting evidence
+
+Find the reference under the section where it appears in the paper. The links open the worked example in this package or the individual file in the anonymous reviewer mirror.
+
+### Sections 2 and 3. Programs and specification counts
+
+| Paper reference | Example and source |
+|---|---|
+| 2.1, RQL and stored streams | To interpret an output, start with the documentation's two-field record example under “A default artifact”. It shows how the descriptor, payload, null/gap index and shadow files fit together. [Storage files][storage] · [RQL syntax][syntax] |
+| 2.3, counts per family | In the unmodified F1 program, the counts of explicit loops, window state and pacing constructs (C1, C3, C4) are 0, 0, 0 in RQL, 2, 1, 4 in Python, and 3, 1, 4 in Flink. Each of the 15 comparisons checks 2,000 positions against the oracle. The separate edit-site comparison gives RQL 0, 1 and 2 wins out of four changes in F1, F2 and F3 respectively. [Construct counts][k22-counts] · [Oracle results][k22-oracle] · [Edit-site counts][k22-edits] |
+| 3, ECG on MIT-BIH record 205 | The worked example includes the complete offload program, filter stages, run commands and output counts. Over 500 seconds the raw stream carries 10.03 times as many bytes as `qrs_ship`. The startup deficit is 59 records (`O+W = 23+36`). [Offload program and results](#example-ecg) · [Original ECG walkthrough][ecg-doc] |
+
+### Sections 4 and 5. Proofs and oracle checks
+
+**Theorem 4.3.** Compare the output records when the input shifts [span the same time](#example-r1) and when they [differ in duration](#counterexample-r1). For the two engine checks cited after the proof, `ProofOracle.plan_emission_schedule` compares the emission schedule with the model, and `ProofOracle.r1_plan_admissible` compares the records downstream of R1. The proof-mode instructions include the command to build and run the engine tests. [Theorem-to-test table](lean.md#machine-status-thm-4-3) · [Engine test cases][proof-tests] · [Proof mode, §6](../REPRODUCE.md#6-proof-mode--checking-the-lean-formalization)
+
+**Table 1.** The final K24e oracle runs used seeds `20260818` and `20260820`, with 10,010 plans per seed. The first is the in-sample seed. The second was reserved for confirmation after the oracle's search limit interrupted an earlier run. The acceptance criteria require exact origin and tail for all nine operator kinds. [Plan generator][k24-gen] · [Criteria][k24-protocol] · [Seed selection and amendment][k24-amend] · [In-sample verdict][k24-in] · [Confirmation verdict][k24-out] · [Node observations for 20260818][nodes18] · [Node observations for 20260820][nodes20]
+
+<a id="interleave-phase-evidence"></a>
+
+For a concrete consequence of the phase term in equation (10), set both input tails to zero. A rule using only the two input tails underestimates the interleave tail by `⌈(p+q-1)/p⌉ ≥ 1` slots. K24b observed that shortfall in all 2,310 nodes examined and K24d confirmed it. The Lean results are `exactInterleaveTail_closed` and `exactInterleaveTail_declared_pos`. [Table 1 proofs](lean.md#machine-status-table-1) · [H10b node observations][phase-nodes] · [H10b in the campaign map](../MAP.md#hypotheses--state)
+
+### Sections 6 and 7. Protocols, measurements and the plan-size result
+
+| Paper reference | What to inspect |
+|---|---|
+| 6, preregistration and analysis | For the plan-size study, the K6c protocol specifies the 10% rule and the analysis script applies it to the runs. For sharing, K23 is the first registration of the primary thresholds. K26v3 records the protocol and decision script used for Table 3. [K6c protocol][k6-protocol] · [K6c analysis][k6-analysis] · [First sharing protocol][k23-protocol] · [K26v3 protocol][k26-protocol] · [K26v3 decision script][k26-verdict] |
+| 6, split between engine revisions | W2, W3, W4, W5 and W7 ran on the earlier engine revision. W8 and W9 ran after the IPC scheduling repair. In the audit of that repair the `ALGSTRUCT/STRUCT` ratio shifted by −0.0077 for `W2_Q32` and −0.0126 for `W3_d3`, both within the prespecified ±0.02 margin. [Revision history][k6-protocol] · [Audit of the first repair][bias1] · [Audit of the scheduling repair][bias2] |
+| 6, core assignment, kernel and machine state | The K6c W2 study records the worker configuration before and after the study, periodic load and temperature readings, and one timing row per run. In K26v3 the worker record gives `isolcpus=3 nohz_full=3 rcu_nocbs=3` and governor `performance`. For one run's temperature before and after execution, open `F9-R2/raw/block-01/q-1/order-4_DEFAULT/summary.tsv` in the archive below (38.946 °C and 39.920 °C). [Core assignment and sampling requirements][requirements] · [W2 before][state-before] · [W2 after][state-after] · [W2 samples][w2-samples] · [W2 runs][w2-runs] · [K26v3 worker][worker] · [F9-R2 raw archive][p8-archive] |
+| 6, slot compute time at 360 Hz | In R618 K18c the median was 851.6 µs and the maximum used 44.1% of the slot. [Timing measurement][anchor360] |
+| 7, Table 2 and the cost model cited in §10 | The closest cell was `W9_Q08`: its median time ratio of 0.913 missed the 0.90 cutoff. The separate cost model was fitted on W2, W3, W5 and W7. Its mean absolute relative error on W4 and W9 was 258.3%. [13 cells of Table 2][k6-summary] · [Individual W9 runs][w9-runs] · [Held-out predictions and errors][cost] |
+
+### Section 8. Sharing programs, checks and results
+
+**The three programs at eight monitors.** F9-R2 compares `A+B` with `B+A`. F9-R1 compares `(A>2)#(B>1)` with `(A#B)>3`. In F9-X each pair of monitors evaluates the same norm. Compare `m1` with `m7` to see the matched shifts, then `m7` with `m3` to see the reversed sum. The listing uses the current RQL spelling for file inputs. [Frozen F9-R2 program][rql-r2] · [Frozen F9-R1 program][rql-r1] · [Frozen F9-X program][rql-x] · [Campaign program and input generator][k26-gen]
+
+```rql
+STORAGE 'temp'
+SUBSTRAT 'memory'
+
+DECLARE front INTEGER STREAM A, 1/100  TEXTFILE 'front_vib.txt'
+DECLARE front INTEGER STREAM B, 1/50   TEXTFILE 'front_cur.txt'
+DECLARE rear INTEGER STREAM C, 1/100  TEXTFILE 'rear_vib.txt'
+DECLARE rear INTEGER STREAM D, 1/50   TEXTFILE 'rear_cur.txt'
+
+SELECT Sqrt(front*front+rear*rear) STREAM m1 FROM ((A>2)#(B>1)) + ((C>2)#(D>1))
+SELECT Sqrt(front*front+rear*rear) STREAM m2 FROM ((A>2)#(B>1)) + ((C>2)#(D>1))
+SELECT Sqrt(front*front+rear*rear) STREAM m3 FROM ((C#D)>3) + ((A#B)>3)
+SELECT Sqrt(front*front+rear*rear) STREAM m4 FROM ((C#D)>3) + ((A#B)>3)
+SELECT Sqrt(front*front+rear*rear) STREAM m5 FROM ((C>2)#(D>1)) + ((A>2)#(B>1))
+SELECT Sqrt(front*front+rear*rear) STREAM m6 FROM ((C>2)#(D>1)) + ((A>2)#(B>1))
+SELECT Sqrt(front*front+rear*rear) STREAM m7 FROM ((A#B)>3) + ((C#D)>3)
+SELECT Sqrt(front*front+rear*rear) STREAM m8 FROM ((A#B)>3) + ((C#D)>3)
+```
+
+To inspect the compiled plan, save the listing as `f9x.rql` in an empty directory, put the four input files beside it, create the `temp` directory and run `xretractor f9x.rql -c` with the DEFAULT bundle. The unscaled program above uses the declared sensor intervals. The measurement rate is selected separately as described below. [Engine bundles and usage](#running-the-rql-examples) · [front_vib.txt][front-vib] · [front_cur.txt][front-cur] · [rear_vib.txt][rear-vib] · [rear_cur.txt][rear-cur]
+
+<a id="measurement-rate-calibration"></a>
+
+**Measurement-rate calibration (“tested rates and readings” in Section 8).** The [K26v3 slot table](https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/calib/slots.tsv) lists the five factors applied to the input intervals (1/4, 1/2, 1, 2 and 4) and the resulting slot durations in milliseconds for each family. The [calibration result](https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/WERDYKT.md) gives the selected factor, 4. At `Q = 32`, the worst p99 compute time was 41.7% of the shortest slot for its family, within the 50% limit. For individual readings, open the [raw calibration archive](https://anonymous.4open.science/api/repo/retractordb-experiment/file/artifacts/K26v3/k26v3_calib.tar.gz). The `compute_ns` column gives the compute time for each slot in nanoseconds. For the run that determined the 41.7% figure, see `k26v3_calib/NO_R1_FACTOR/F9_X_s4_1/slot.csv`.
+
+<a id="sharing-gates"></a>
+
+**The seven checks before Table 3.** Each ran once per family. All 21 entries read `PASS` in the status column and `clean` in the classification column. [All 21 results][k26-gates] · [Gate implementations][k26-gate-code]
+
+| Gate | What it checks |
+|---|---|
+| `corpus_validity` | The frozen programs match the generator, all 84 compilations succeed and the four invalid variants are rejected. |
+| `oracle_mutants` | The oracle rejects deliberately incorrect outputs. |
+| `oracle_values` | Public output values agree with the reference across at least 2,000 records per output. |
+| `counter_known_answer` | Instrumented counters give the expected answers on 36 test cases. |
+| `public_identity` | For profiles with the same R1 setting, the public artifacts match byte for byte. Across R1 settings, the descriptors and common prefix agree, both runs are free of nulls and gaps, and enabling R1 preserves at least as many records. |
+| `near_miss_controls` | Similar-looking computations that select different records remain separate. |
+| `no_materialization` | A program with no intermediate materialization reports zero substrate bytes. |
+
+<a id="sharing-counts"></a>
+
+**Counts behind Table 3 and Figure 3.** Read `substrate_bytes / public_appends` for the write volume per public record. For F9-R2 at `Q=8`, `DEFAULT` writes 26,991 bytes and `NO_R2_CANON` writes 53,982 for the same 23,992 public appends. This gives 1.125 and 2.25 bytes per record, a 50% reduction. The costly-evaluation counts in those rows are 2,999 and 5,998. The same table lists substrate and work counts at every tested `Q`. Against the minimal ablation at eight monitors, work falls by factors of 2, 5 and 4 for F9-R2, F9-R1 and F9-X. [Counts by family, profile and Q][mechanism] · [Per-block timings][timing] · [Ratios, confidence intervals and verdict][summary]
+
+<a id="flink-pilot"></a>
+
+**Flink pilot and rebuild.** The first three `m1` values are 1062, 741 and 435 in both the natural and manually shared plans. Their slot numbers start at 0 and 3 respectively. The pilot checks values against an independent oracle and checks slot continuity within each output. A mutant that retains the last value of each of the four sources fails the value comparison. The freeze check rebuilds and runs both ports, then verifies the regenerated evidence against the manifest. [Natural output][natural] · [Manual output][manual] · [16 stream checks][pilot-checks] · [Mutant and oracle][pilot-code] · [Rebuild check][freeze] · [Frozen checksums][hashes]
+
+<a id="retrospective-comparison"></a>
+
+For the retrospective application of the 10% rule, Table 3 gives the time ratios and intervals at `Q=8`. Applying that earlier rule would classify F9-X as improved and F9-R2 and F9-R1 as neutral. The preregistered sharing decision instead uses the 1.05 upper bound on the time ratio. [Sharing decision and intervals][summary]
+
+### Sections 9 and 10. Literature and reproduction
+
+**Literature search.** The protocol gives the databases, search strings, dates, counts and exclusions. Its nearest-work matrices show which papers establish each part of the comparison. [Search routes and review protocol](../LITERATURE_PROTOCOL.md) · [Manifest entry](../MANIFEST.md#6-literature-review-protocol)
+
+**Applicability to shipped examples.** The compile-only survey counted applications of each pass. The later check compared the complete plan listings of 27 shipped examples with the optimizer on and off. Its per-example census records the comparison in each output mode. [Survey of 80 programs][survey] · [27-example census][census]
+
+**Reproduction.** The manifest identifies the engine, experiment data, documentation and binary bundles. From the extracted reviewer package, `bash bin/review.sh` regenerates the analysis. `bash bin/review.sh --remeasure` repeats the deterministic engine measurements on x86-64 or aarch64. The guide specifies the inputs, expected counts and scope of each run. [Repository pins](../MANIFEST.md#1-repositories-and-the-pinned-default-layout) · [Analytic run](../REPRODUCE.md#without-git-from-the-reviewer-mirror) · [Remeasurement](../REPRODUCE.md#without-a-compiler-remeasuring-the-deterministic-quantities) · [Recorded mirror trials](../MIRROR_TRIAL.md)
+
+**What the 15 local acceptance checks covered.** The count in §10 refers to acceptance of the original package on 2026-08-23. The package records the technical checks. The final planning entry belongs to the project's private records.
+
+| Checks | Acceptance criteria | Evidence in this package |
+|---|---|---|
+| 1-3 | Build the pinned layout in an empty directory, start from one public URL without credentials, regenerate the analytic products. | [Checkout](../bin/checkout.sh) · [Analytic procedure](../REPRODUCE.md) |
+| 4-5 | Check platform and provenance before starting a measurement, and show that the worker finishes a trial after the control host disconnects. | [Measurement preflight](../bin/reproduce_measure.sh) · [Worker-disconnection trial](../tables/w1/README.md) |
+| 6-8 | Pin immutable revisions, distinguish the reproduction engine from historical measurement revisions, and give every campaign a question and status. | [Revision manifest](../MANIFEST.md) · [Campaign map](../MAP.md) |
+| 9-11 | Use standalone checkouts without a submodule or hidden example dependency, reject mismatched revisions, and regenerate the ECG figure from its specified window. | [Checkout](../bin/checkout.sh) · [Verification script](../bin/verify_pins.sh) · [ECG window](../REPRODUCE.md#the-figqrs-window) |
+| 12-15 | Record the DOI or its pending status, resolve the manuscripts' manifest references, inventory the raw archives with sizes and checksums, and record completion in the project plan and schedule. | [DOI status](../README.md#state) · [Manifest and archive inventory](../MANIFEST.md#4-raw-archives). The planning and scheduling entries are in the private paper repository. |
+
+[k22-counts]: https://anonymous.4open.science/r/retractordb-experiment/results_20260801_K22v5/results/constructs.csv
+[k22-oracle]: https://anonymous.4open.science/r/retractordb-experiment/results_20260801_K22v5/results/semantic.csv
+[k22-edits]: https://anonymous.4open.science/r/retractordb-experiment/results_20260801_K22v5/results/wins.csv
+[k24-gen]: https://anonymous.4open.science/r/retractordb-experiment/results_20260818_K24e/generator.py
+[k24-protocol]: https://anonymous.4open.science/r/retractordb-experiment/results_20260818_K24e/PREDECLARATION.md
+[k24-amend]: https://anonymous.4open.science/r/retractordb-experiment/results_20260818_K24e/PREDECLARATION-2.md
+[k24-in]: https://anonymous.4open.science/r/retractordb-experiment/results_20260818_K24e/VERDICT.md
+[k24-out]: https://anonymous.4open.science/r/retractordb-experiment/results_20260818_K24e/VERDICT_oos.md
+[k6-protocol]: https://anonymous.4open.science/r/retractordb-experiment/results_20260730_K6c/README.md
+[k6-analysis]: https://anonymous.4open.science/r/retractordb-experiment/results_20260730_K6c/analyze.py
+[k23-protocol]: https://anonymous.4open.science/r/retractordb-experiment/results_20260808_K23/PREDEKLARACJA.md
+[k26-protocol]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/PREDEKLARACJA.md
+[k26-verdict]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/verdict.py
+[bias1]: https://anonymous.4open.science/r/retractordb-experiment/results_20260731_hygiene/results/summary.md
+[bias2]: https://anonymous.4open.science/r/retractordb-experiment/results_20260731_hygiene217/results/summary.md
+[requirements]: https://anonymous.4open.science/r/retractordb-experiment/REQUIREMENTS.md
+[state-before]: https://anonymous.4open.science/r/retractordb-experiment/results_20260730_K6c/ablation/study_01_W2/state_before.md
+[state-after]: https://anonymous.4open.science/r/retractordb-experiment/results_20260730_K6c/ablation/study_01_W2/state_after.md
+[w2-samples]: https://anonymous.4open.science/r/retractordb-experiment/results_20260730_K6c/ablation/study_01_W2/metrics.csv
+[w2-runs]: https://anonymous.4open.science/r/retractordb-experiment/results_20260730_K6c/ablation/study_01_W2/runs.csv
+[worker]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/ANEKS-3_worker_srodowisko.tsv
+[anchor360]: https://anonymous.4open.science/r/retractordb-experiment/results_20261111_R618_K18c/README.md
+[k6-summary]: https://anonymous.4open.science/r/retractordb-experiment/results_20260730_K6c/results/summary.md
+[w9-runs]: https://anonymous.4open.science/r/retractordb-experiment/results_20260730_K6c/ablation/study_07_W9/runs.csv
+[cost]: https://anonymous.4open.science/r/retractordb-experiment/results_20260730_K6c/results/cost_model.md
+[rql-r2]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/rql/F9_R2_Q8.rql
+[rql-r1]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/rql/F9_R1_Q8.rql
+[rql-x]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/rql/F9_X_Q8.rql
+[k26-gen]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/gen_corpus.py
+[k26-gates]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/matrix/gates.tsv
+[k26-gate-code]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/run_gates.py
+[mechanism]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/matrix/mechanism.tsv
+[timing]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/matrix/timing.tsv
+[summary]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/SUMMARY_EN.md
+[natural]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/pilot/flink_runtime/natural/f9x_m1.csv
+[manual]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/pilot/flink_runtime/manual/f9x_m1.csv
+[pilot-checks]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/pilot/flink_runtime/verification.tsv
+[pilot-code]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/pilot/verify_flink_f9x.py
+[freeze]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/freeze_check.sh
+[hashes]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/manifest.sha256
+[storage]: https://anonymous.4open.science/r/documentation-rdb/data-processing-system-architecture/data-storage-format/files.md
+[syntax]: https://anonymous.4open.science/r/documentation-rdb/query-language-construction/README.md
+[ecg-doc]: https://anonymous.4open.science/r/documentation-rdb/usage-examples/ecg-visualization-mit-bih.md
+[p8-archive]: https://anonymous.4open.science/api/repo/retractordb-experiment/file/artifacts/K26v3/k26v3_archives/K26v3-P8-F9-R2.tar.gz
+[front-vib]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/data/main/front_vib.txt
+[front-cur]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/data/main/front_cur.txt
+[rear-vib]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/data/main/rear_vib.txt
+[rear-cur]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/data/main/rear_cur.txt
+[nodes18]: https://anonymous.4open.science/api/repo/retractordb-experiment/file/results_20260818_K24e/raw/campaign_seed20260818.csv.gz
+[nodes20]: https://anonymous.4open.science/api/repo/retractordb-experiment/file/results_20260818_K24e/raw/campaign_seed20260820.csv.gz
+[survey]: https://anonymous.4open.science/r/retractordb-experiment/results_20260728_K4/results/summary.md
+[census]: https://anonymous.4open.science/r/retractordb-experiment/results_20261111_R618/examples/census.tsv
+[phase-nodes]: https://anonymous.4open.science/r/retractordb-experiment/results_20260804_K24b/raw/member_b_seed20260805.csv
+[proof-tests]: https://anonymous.4open.science/r/retractordb-engine/test/UnitTest/test_proofOracle.cpp

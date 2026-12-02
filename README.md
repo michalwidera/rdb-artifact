@@ -2,8 +2,11 @@
 
 This repository is the **entry point to the results**. It contains neither the
 engine nor the research data — it contains the pins to them, a map of the
-campaigns and the reproduction guide. If you arrived here from the paper and do
-not know where to start, read in this order:
+campaigns and the reproduction guide.
+
+**Following a reference from the paper?** Open [Examples and supporting evidence, by paper section](roadmap/examples.md#examples-and-supporting-evidence) for the ECG program, the seven sharing checks, the calibration readings, the Flink pilot and the reproduction instructions.
+
+For an overview of the package:
 
 1. [`MAP.md`](MAP.md) — **what these results are**: which campaign answers which
    question, which verdict holds and which has been superseded. Without it the
