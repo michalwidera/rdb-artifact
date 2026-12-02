@@ -212,7 +212,7 @@ od -An -v -td4 m1
 od -An -v -td4 m2
 ```
 
-In both bundles both outputs hold 47 records each with the values `5, 10, 15, …, 235`. In the F9-R2 campaign, with `Q = 8` monitors in two forms, this mechanism gives a 50.0% reduction in logical materialization-write bytes per public record against the ablation and a twofold fall of the work counter (Table 3, Section 8).
+In both bundles both outputs hold 47 records each with the values `5, 10, 15, …, 235`. In the F9-R2 campaign, with `Q = 8` monitors in two forms, this mechanism gives a 50.0% reduction in logical materialization-write bytes per public record against the ablation (Table 3, Section 8) and a twofold fall of the work counter (campaign record, [Moved out of the 10 pt paper](readme.md#moved-out-of-the-paper)).
 
 ### Counterexample with a shift and a different logical origin
 
