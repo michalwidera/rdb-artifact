@@ -16,9 +16,9 @@ PAPER_URL="${RDB_PAPER_URL:-https://github.com/michalwidera/paper-arXiv.git}"
 ENGINE_SNAPSHOT="a11f1a1ddeb3f6e3ec1e0ba5d577145ed99a1d8d"
 EXPERIMENT_SNAPSHOT="65fbcf1d806562bdbc71e849260b4d7fef9f338f"
 DOCS_EN_SNAPSHOT="e433a8d07ce690f55acb966e0ef9d5ca9351d8d3"
-PAPER_SNAPSHOT="d3b5073e7d221fdbabcaed1d91a36e41f5217544"
+PAPER_SNAPSHOT="17eadecd9e9d2b9af7ad256ce8f9836a22bbe4a7"
 # Milestone tag, not a branch head -- see MANIFEST.md section 1.
-PAPER_TAG="artifact/651b"
+PAPER_TAG="artifact/656"
 
 fail() { echo "ERROR: $*" >&2; exit 2; }
 

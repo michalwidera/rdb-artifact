@@ -22,9 +22,9 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENGINE_SNAPSHOT="a11f1a1ddeb3f6e3ec1e0ba5d577145ed99a1d8d"
 EXPERIMENT_SNAPSHOT="65fbcf1d806562bdbc71e849260b4d7fef9f338f"
 DOCS_EN_SNAPSHOT="e433a8d07ce690f55acb966e0ef9d5ca9351d8d3"
-PAPER_SNAPSHOT="d3b5073e7d221fdbabcaed1d91a36e41f5217544"
+PAPER_SNAPSHOT="17eadecd9e9d2b9af7ad256ce8f9836a22bbe4a7"
 # Milestone tag, not a branch head -- see MANIFEST.md section 1.
-PAPER_TAG="artifact/651b"
+PAPER_TAG="artifact/656"
 SRC_TREE_K24E="5ddad0fc7d56fb9b468d31905a6689e9896ddb39"
 
 # An anonymized reviewer mirror is served as a snapshot without .git, so every
