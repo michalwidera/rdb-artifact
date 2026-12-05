@@ -2,7 +2,7 @@
 
 A supplement to the [roadmap of the paper](readme.md). It describes what [Lean 4 with Mathlib](vocabulary.md#lean) checks in Theorem 4.3, in its transfer to public outputs and in the rules of Table 1, what is an assumption or a definition of the model, and what stays outside the model. Section, theorem, equation and table numbers come from the compiled PDF of the paper. Terms are explained in the [vocabulary](vocabulary.md).
 
-**Revision.** The tables describe the engine pin of this package, `a11f1a1d` ([`MANIFEST.md`](../MANIFEST.md) §1), which includes `retractordb` issue #651 (`992e6a7d`); proof mode ([`REPRODUCE.md`](../REPRODUCE.md) §6) checks every theorem named here. The per-theorem record of the pinned revision, with its counts, is the *Formal proofs* section of [`MAP.md`](../MAP.md).
+**Revision.** The tables describe the engine pin of this package, `1559413f` ([`MANIFEST.md`](../MANIFEST.md) §1), which includes `retractordb` issue #651 (`992e6a7d`); `math_proofs/` is the same as at the earlier pin `a11f1a1d`; proof mode ([`REPRODUCE.md`](../REPRODUCE.md) §6) checks every theorem named here. The per-theorem record of the pinned revision, with its counts, is the *Formal proofs* section of [`MAP.md`](../MAP.md).
 
 <a id="machine-status-thm-4-3"></a>
 ## Machine status of Theorem 4.3
@@ -24,7 +24,7 @@ The composition theorems `r1_plan_admissible`, `plan_rules_least`, `plan_tail_mo
 <a id="machine-status-table-1"></a>
 ## Machine status of the rules of Table 1
 
-**In short:** all origins and tails of Table 1 and their composition in a plan are proved in Lean for the model. At the pin `a11f1a1d` the model covers `Θ` and `~Θ` over every input the compiler accepts (`retractordb` #651; at `7e5659f4` only over an input whose interval is that of an interleave); details in the de-interleave row below.
+**In short:** all origins and tails of Table 1 and their composition in a plan are proved in Lean for the model. At the pin `1559413f`, as at `a11f1a1d`, the model covers `Θ` and `~Θ` over every input the compiler accepts (`retractordb` #651; at `7e5659f4` only over an input whose interval is that of an interleave); details in the de-interleave row below.
 
 The theorems concern read maps of the affine form `(n·p + c)/q`. Tuple reductions have the same read map as projection and are covered by `projectionTail_exact`. The model computes over unbounded numbers.
 
@@ -54,4 +54,4 @@ The proofs are in the same availability model: the tail is least from an arbitra
 <a id="paper-scope-sentence"></a>
 ## The paper's scope sentence and the pin
 
-The engine pin `a11f1a1d` includes #651. The paper's sentence in Section 10, "Scope of the machine evidence", states the scope of the proof at that pin: the model covers `Θ` and `~Θ` over every input the compiler accepts, and the compiler's interval rule for their result is confirmed by a test (`ProofOracle.dehash_interval_inverse`), not by a proof. The sentence was revised with the paper pin `artifact/651` ([`MANIFEST.md`](../MANIFEST.md) §1, *Move of 2026-11-29*) and is unchanged at the paper pin `artifact/651b` (*Second move of 2026-11-29*) at the paper pin `artifact/656`, the 10 pt version (*Move of 2026-12-03*), at the paper pin `artifact/656b` (*Second move of 2026-12-03*), and at the current paper pin `artifact/656c` (*Move of 2026-12-04*); the earlier paper pin `artifact/632` said "only over an interleave input", which was true at the engine pin `7e5659f4`. The numbers and results of the paper do not change: #651 changes neither the engine code nor the oracle tables.
+The engine pin `1559413f`, like `a11f1a1d` before it, includes #651. The paper's sentence in Section 10, "Scope of the machine evidence", states the scope of the proof at that pin: the model covers `Θ` and `~Θ` over every input the compiler accepts, and the compiler's interval rule for their result is confirmed by a test (`ProofOracle.dehash_interval_inverse`), not by a proof. The sentence was revised with the paper pin `artifact/651` ([`MANIFEST.md`](../MANIFEST.md) §1, *Move of 2026-11-29*) and is unchanged at the paper pin `artifact/651b` (*Second move of 2026-11-29*) at the paper pin `artifact/656`, the 10 pt version (*Move of 2026-12-03*), at the paper pin `artifact/656b` (*Second move of 2026-12-03*), and at the current paper pin `artifact/656c` (*Move of 2026-12-04*); the earlier paper pin `artifact/632` said "only over an interleave input", which was true at the engine pin `7e5659f4`. The numbers and results of the paper do not change: #651 changes neither the engine code nor the oracle tables.

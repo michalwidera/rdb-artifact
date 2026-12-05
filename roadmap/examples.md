@@ -4,7 +4,7 @@ Use the RQL examples below to follow the [paper's argument](readme.md), or jump 
 
 ## Running the RQL examples
 
-The examples need no compiler. They use the prebuilt engine bundles of the engine pin `a11f1a1d` ([`MANIFEST.md`](../MANIFEST.md) §1), served by the mirror `retractordb-binaries` and listed with their SHA-256 sums in [`MANIFEST.md`](../MANIFEST.md) §7. Three of the four profiles are used: `DEFAULT` (both passes on), `NO_R1_FACTOR` (only `RDB_OPT_FACTOR_MATCHED_HASH_TIMEMOVES` off) and `NO_R2_CANON` (only `RDB_OPT_COMMUTATIVE_ADD` off). Take the bundle of your architecture, for example `rdb-a11f1a1ddeb3-h9-DEFAULT-linux-x86_64.tar.gz`, check its SHA-256 against §7 (`sha256sum`), unpack it, and use its `bin/xretractor`. `xretractor --help` prints the revision, and `xretractor --build-info` the switch settings, which equal the bundle's `build-info.txt`. The bundles also enable the probe `RDB_BENCH_PROBE`, which does not change values. The plans and values in the R1 and R2 examples below were generated on 2026-11-28 with the x86_64 bundles of the earlier pin `7e5659f4` and re-checked on 2026-11-29 with those of `a11f1a1d`: the same plans, output values and exit codes for every listing and all three profiles. The [ECG example](#example-ecg) uses the values pinned in `bin/reproduce_remeasure.sh`.
+The examples need no compiler. They use the prebuilt engine bundles of the engine pin `1559413f` ([`MANIFEST.md`](../MANIFEST.md) §1), served by the mirror `retractordb-binaries` and listed with their SHA-256 sums in [`MANIFEST.md`](../MANIFEST.md) §7. Three of the four profiles are used: `DEFAULT` (both passes on), `NO_R1_FACTOR` (only `RDB_OPT_FACTOR_MATCHED_HASH_TIMEMOVES` off) and `NO_R2_CANON` (only `RDB_OPT_COMMUTATIVE_ADD` off). Take the bundle of your architecture, for example `rdb-1559413f6e22-h9-DEFAULT-linux-x86_64.tar.gz`, check its SHA-256 against §7 (`sha256sum`), unpack it, and use its `bin/xretractor`. `xretractor --help` prints the revision, and `xretractor --build-info` the switch settings, which equal the bundle's `build-info.txt`. The bundles also enable the probe `RDB_BENCH_PROBE`, which does not change values. The plans and values in the R1 and R2 examples below were generated on 2026-11-28 with the x86_64 bundles of the earlier pin `7e5659f4` and re-checked on 2026-11-29 with those of `a11f1a1d` and on 2026-12-05 with those of `1559413f`: the same plans, output values and exit codes for every listing and all three profiles. The [ECG example](#example-ecg) uses the values pinned in `bin/reproduce_remeasure.sh`.
 
 In the commands below use the path to the `xretractor` of the chosen bundle. Run each execution in a separate working directory with a copy of the listing and the input data.
 
@@ -53,7 +53,7 @@ od -An -v -td4 rhs
 
 With R1 on (`DEFAULT`), both outputs hold 32 records each and start with `100, 1, 2, 200, 3, 4`. With only R1 off (`NO_R1_FACTOR`), `lhs` has 30 records and `rhs` 32. The first 30 records are identical.
 
-At the engine pin `a11f1a1d`, declaring even one `VAR` variable disables R1 in the whole plan. Shortening the tail could change the slot in which a query reads the value of the variable or executes a `SET` rule, including one attached later ad hoc. Adding the line `VAR g = 0` to the listing above makes the `DEFAULT` bundle compile `lhs` as the `NO_R1_FACTOR` bundle does, with a separate shift substrate for each input, and `lhs` again has 30 records.
+At the engine pin `1559413f`, declaring even one `VAR` variable disables R1 in the whole plan. Shortening the tail could change the slot in which a query reads the value of the variable or executes a `SET` rule, including one attached later ad hoc. Adding the line `VAR g = 0` to the listing above makes the `DEFAULT` bundle compile `lhs` as the `NO_R1_FACTOR` bundle does, with a separate shift substrate for each input, and `lhs` again has 30 records.
 
 <a id="counterexample-r1"></a>
 ### Counterexample with unmatched shifts
@@ -261,7 +261,7 @@ Interval, origin and tail are the same. The projection of the full record keeps 
 
 Section 3 of the paper lists this program up to the feature stream `qrs_feat`, with shortened input paths and long lines broken by a backslash, and refers to the artifact for the rest. The file below is the offload variant of the Pan-Tompkins-style feature pipeline on MIT-BIH record 205: the five stages of Section 3, preceded by the reference stream `ecg_raw` and followed by a de-interleave that sends the features upstream at one tenth of the input rate. It is an illustration on real data, not part of any campaign, and not a clinical detector.
 
-**Where the file is.** `examples/ecg/rec205_h10/rec205-offload.rql` in the engine pin `a11f1a1d` ([`MANIFEST.md`](../MANIFEST.md) §1), served by the mirror `retractordb-engine` at the same path. Its SHA-256 is `cacc712add42b09f8320c88e4ce75b239799d25b48bfe66b2e07e254d4c60761`, the value [`REMEASURE.tsv`](../REMEASURE.tsv) pins for it. The directory also holds `measure.sh` (one run) and `experiment.sh` (the gate over several run lengths). The input data are in the neighbouring directory `examples/ecg/rec205` (`rec205`, `bp_coef.txt`, `d_coef.txt`), which the program reads through relative paths. The variant without rate reduction and the filter coefficients are described in the documentation pin (mirror `documentation-rdb`, `usage-examples/ecg-visualization-mit-bih.md`).
+**Where the file is.** `examples/ecg/rec205_h10/rec205-offload.rql` in the engine pin `1559413f` ([`MANIFEST.md`](../MANIFEST.md) §1), served by the mirror `retractordb-engine` at the same path. Its SHA-256 is `7cdd782118c41935d81a65947f31a9d62c7c8649b9c781ee6771858185c0bcc8`, the value [`REMEASURE.tsv`](../REMEASURE.tsv) pins for it. The directory also holds `measure.sh` (one run) and `experiment.sh` (the gate over several run lengths). The input data are in the neighbouring directory `examples/ecg/rec205` (`rec205`, `bp_coef.txt`, `d_coef.txt`), which the program reads through relative paths. The variant without rate reduction and the filter coefficients are described in the documentation pin (mirror `documentation-rdb`, `usage-examples/ecg-visualization-mit-bih.md`).
 
 The program follows. The code lines are those of the file. The file's comments are in Polish, so they are replaced here with shorter English ones.
 
@@ -269,9 +269,11 @@ The program follows. The code lines are those of the file. The file's comments a
 # Named results and compiler substrates stay in memory by default.
 DEFAULT VOLATILE
 
-DECLARE MLII INTEGER, V1 INTEGER STREAM ecg, 1/360 BINFILE '../rec205/rec205'
-DECLARE bp_coef INTEGER[25] STREAM bpf, 1 TEXTFILE '../rec205/bp_coef.txt'
-DECLARE d_coef INTEGER[5] STREAM df, 1 TEXTFILE '../rec205/d_coef.txt'
+# Abbreviations: INT = INTEGER, BFILE = BINFILE, TFILE = TEXTFILE, as in the paper's listing.
+DECLARE MLII INT, V1 INT STREAM ecg, 1/360 BFILE '../rec205/rec205'
+# The coefficients are one record that wraps every period; LOOP keeps the wrap also under -u (--until-eof).
+DECLARE bp_coef INT[25] STREAM bpf, 1 TFILE '../rec205/bp_coef.txt' LOOP
+DECLARE d_coef INT[5] STREAM df, 1 TFILE '../rec205/d_coef.txt' LOOP
 
 # Reference: what the link would carry raw (both channels, full rate)
 SELECT ecg.MLII, ecg.V1 STREAM ecg_raw FROM ecg PERSISTENT
