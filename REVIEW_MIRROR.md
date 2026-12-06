@@ -17,7 +17,7 @@ nothing blocks its mirror any more.
 | Role | Source repository | Revision to mirror | Mirror ID |
 |---|---|---|---|
 | Artifact entry point | `rdb-artifact` | HEAD at mirror creation -- see below | `retractordb-artifact` |
-| Engine snapshot | `retractordb` | `1559413f6e2294db291233cd3ff2a4b40d6a57bd` | `retractordb-engine` |
+| Engine snapshot | `retractordb` | `0a4657087384f4c99ad667bccadf6e80a6e57eee` | `retractordb-engine` |
 | Experiments and data | `rdb-experiment` | `65fbcf1d806562bdbc71e849260b4d7fef9f338f` | `retractordb-experiment` |
 | Documentation | `documentation-rdb` | `e433a8d07ce690f55acb966e0ef9d5ca9351d8d3` | `documentation-rdb` |
 | Engine bundles for `--remeasure` | `rdb-binaries` | `ca2f4537a18b07b83104624d0054b87c2612c9fa` | `retractordb-binaries` |
