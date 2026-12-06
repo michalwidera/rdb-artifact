@@ -15,7 +15,7 @@ PAPER_URL="${RDB_PAPER_URL:-https://github.com/michalwidera/paper-arXiv.git}"
 
 ENGINE_SNAPSHOT="0a4657087384f4c99ad667bccadf6e80a6e57eee"
 EXPERIMENT_SNAPSHOT="65fbcf1d806562bdbc71e849260b4d7fef9f338f"
-DOCS_EN_SNAPSHOT="e433a8d07ce690f55acb966e0ef9d5ca9351d8d3"
+DOCS_EN_SNAPSHOT="514705d70f022d258462d90ff569f9cedcd0ec04"
 PAPER_SNAPSHOT="3c0c9a1cef9c1df1e8ed7b214ccf484c21813349"
 # Milestone tag, not a branch head -- see MANIFEST.md section 1.
 PAPER_TAG="artifact/659"

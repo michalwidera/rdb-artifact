@@ -14,7 +14,7 @@ current HEAD. This is a separate axis from the historical campaign provenance of
 |---|---|---|---|---|
 | `retractordb` | `https://github.com/michalwidera/retractordb.git` | `0a4657087384f4c99ad667bccadf6e80a6e57eee` | engine and fixed tooling | `retractordb-engine` |
 | `rdb-experiment` | `https://github.com/michalwidera/rdb-experiment.git` | `65fbcf1d806562bdbc71e849260b4d7fef9f338f` | campaigns and data | `retractordb-experiment` |
-| `documentation-rdb` | `https://github.com/michalwidera/documentation-rdb.git` | `e433a8d07ce690f55acb966e0ef9d5ca9351d8d3` | EN documentation (derived) | `documentation-rdb` |
+| `documentation-rdb` | `https://github.com/michalwidera/documentation-rdb.git` | `514705d70f022d258462d90ff569f9cedcd0ec04` | EN documentation (derived) | `documentation-rdb` |
 | `rdb-binaries` | `https://github.com/michalwidera/rdb-binaries.git` | `ca2f4537a18b07b83104624d0054b87c2612c9fa` | prebuilt engine bundles for `--remeasure` (§7) | `retractordb-binaries` |
 | `paper-arXiv` | `https://github.com/michalwidera/paper-arXiv.git` | `3c0c9a1cef9c1df1e8ed7b214ccf484c21813349` — tag `artifact/659` | paper and research plan — **optional, private until review** (D-6) | — not mirrored |
 
