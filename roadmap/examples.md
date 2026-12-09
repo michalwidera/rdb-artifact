@@ -4,7 +4,7 @@ Use the RQL examples below to follow the [paper's argument](readme.md), or jump 
 
 ## Running the RQL examples
 
-The examples need no compiler. They use the prebuilt engine bundles of the engine pin `0a465708` ([`MANIFEST.md`](../MANIFEST.md) §1), served by the mirror `retractordb-binaries` and listed with their SHA-256 sums in [`MANIFEST.md`](../MANIFEST.md) §7. Three of the four profiles are used: `DEFAULT` (both passes on), `NO_R1_FACTOR` (only `RDB_OPT_FACTOR_MATCHED_HASH_TIMEMOVES` off) and `NO_R2_CANON` (only `RDB_OPT_COMMUTATIVE_ADD` off). Take the bundle of your architecture, for example `rdb-0a4657087384-h9-DEFAULT-linux-x86_64.tar.gz`, check its SHA-256 against §7 (`sha256sum`), unpack it, and use its `bin/xretractor`. `xretractor --help` prints the revision, and `xretractor --build-info` the switch settings, which equal the bundle's `build-info.txt`. The bundles also enable the probe `RDB_BENCH_PROBE`, which does not change values. The plans and values in the R1 and R2 examples below were generated on 2026-11-28 with the x86_64 bundles of the earlier pin `7e5659f4` and re-checked on 2026-11-29 with those of `a11f1a1d`, on 2026-12-05 with those of `1559413f` and on 2026-12-06 with those of `0a465708`: the same plans, output values and exit codes for every listing and all three profiles. The [ECG example](#example-ecg) uses the values pinned in `bin/reproduce_remeasure.sh`.
+The examples need no compiler. They use the prebuilt engine bundles of the engine pin `0a465708` ([`MANIFEST.md`](../MANIFEST.md) §1), served by the mirror `retractordb-binaries` and listed with their SHA-256 sums in [`MANIFEST.md`](../MANIFEST.md) §7. Three of the four profiles are used: `DEFAULT` (both passes on), `NO_R1_FACTOR` (only `RDB_OPT_FACTOR_MATCHED_HASH_TIMEMOVES` off) and `NO_R2_CANON` (only `RDB_OPT_COMMUTATIVE_ADD` off). Take the bundle of your architecture, for example `rdb-0a4657087384-h9-DEFAULT-linux-x86_64.tar.gz`, check its SHA-256 against §7 (`sha256sum`), unpack it, and use its `bin/xretractor`. `xretractor --help` prints the revision, and `xretractor --build-info` the switch settings, which equal the bundle's `build-info.txt`. The bundles also enable the probe `RDB_BENCH_PROBE`, which does not change values. All plans, output values and exit codes in the R1 and R2 examples below were verified with the x86_64 bundles of the engine pin `0a465708`, in all three profiles. The [ECG example](#example-ecg) uses the values pinned in `bin/reproduce_remeasure.sh`.
 
 In the commands below use the path to the `xretractor` of the chosen bundle. Run each execution in a separate working directory with a copy of the listing and the input data.
 
@@ -331,7 +331,7 @@ In steady state the ratio is exactly 10 (90% less traffic). The excess over 10 i
 
 ## Examples and supporting evidence
 
-Find the reference under the section where it appears in the paper. The links open the worked example in this package or the individual file in the anonymous reviewer mirror.
+Find the reference under the section where it appears in the paper. The links open the worked example in this package or the individual file in the anonymous reviewer mirror. Note on language: several frozen campaign files (`PREDEKLARACJA.md`, `WERDYKT.md`, `ANEKS-*`) are preserved verbatim in Polish so their frozen checksums stay intact; for the sharing campaign, [`SUMMARY_EN.md`][summary] summarizes the preregistration, verdict and file layout in English.
 
 ### Sections 2 and 3. Programs and specification counts
 
@@ -349,7 +349,7 @@ Find the reference under the section where it appears in the paper. The links op
 
 <a id="interleave-phase-evidence"></a>
 
-For a concrete consequence of the phase term in equation (10), set both input tails to zero. A rule using only the two input tails underestimates the interleave tail by `⌈(p+q-1)/p⌉ ≥ 1` slots. K24b observed that shortfall in all 2,310 nodes examined and K24d confirmed it. The Lean results are `exactInterleaveTail_closed` and `exactInterleaveTail_declared_pos`. [Table 1 proofs](lean.md#machine-status-table-1) · [H10b node observations][phase-nodes] · [H10b in the campaign map](../MAP.md#hypotheses--state)
+For a concrete consequence of the phase term in equation (10), set both input tails to zero (this K24b check is supporting evidence of the artifact; the paper states equation (10) without it). A rule using only the two input tails underestimates the interleave tail by `⌈(p+q-1)/p⌉ ≥ 1` slots. K24b observed that shortfall in all 2,310 nodes examined and K24d confirmed it. The Lean results are `exactInterleaveTail_closed` and `exactInterleaveTail_declared_pos`. [Table 1 proofs](lean.md#machine-status-table-1) · [H10b node observations][phase-nodes] · [H10b in the campaign map](../MAP.md#hypotheses--state)
 
 ### Sections 6 and 7. Protocols, measurements and the plan-size result
 
@@ -358,7 +358,7 @@ For a concrete consequence of the phase term in equation (10), set both input ta
 | 6, preregistration and analysis | For the plan-size study, the K6c protocol specifies the 10% rule and the analysis script applies it to the runs. For sharing, K23 is the first registration of the primary thresholds. K26v3 records the protocol and decision script used for Table 3. [K6c protocol][k6-protocol] · [K6c analysis][k6-analysis] · [First sharing protocol][k23-protocol] · [K26v3 protocol][k26-protocol] · [K26v3 decision script][k26-verdict] |
 | 6, split between engine revisions | W2, W3, W4, W5 and W7 ran on the earlier engine revision. W8 and W9 ran after the IPC scheduling repair. In the audit of that repair the `ALGSTRUCT/STRUCT` ratio shifted by −0.0077 for `W2_Q32` and −0.0126 for `W3_d3`, both within the prespecified ±0.02 margin. [Revision history][k6-protocol] · [Audit of the first repair][bias1] · [Audit of the scheduling repair][bias2] |
 | 6, core assignment, kernel and machine state | The K6c W2 study records the worker configuration before and after the study, periodic load and temperature readings, and one timing row per run. In K26v3 the worker record gives `isolcpus=3 nohz_full=3 rcu_nocbs=3` and governor `performance`. For one run's temperature before and after execution, open `F9-R2/raw/block-01/q-1/order-4_DEFAULT/summary.tsv` in the archive below (38.946 °C and 39.920 °C). [Core assignment and sampling requirements][requirements] · [W2 before][state-before] · [W2 after][state-after] · [W2 samples][w2-samples] · [W2 runs][w2-runs] · [K26v3 worker][worker] · [F9-R2 raw archive][p8-archive] |
-| 6, slot compute time at 360 Hz | In R618 K18c the median was 851.6 µs and the maximum used 44.1% of the slot. [Timing measurement][anchor360] |
+| 6, artifact only (not in the paper): 360 Hz timing anchor | In R618 K18c the median slot compute time was 851.6 µs and the maximum used 44.1% of the slot. [Timing measurement][anchor360] |
 | 7, Table 2 and the cost model cited in §10 | The closest cell was `W9_Q08`: its median time ratio of 0.913 missed the 0.90 cutoff. The separate cost model was fitted on W2, W3, W5 and W7. Its mean absolute relative error on W4 and W9 was 258.3%. [13 cells of Table 2][k6-summary] · [Individual W9 runs][w9-runs] · [Held-out predictions and errors][cost] |
 
 ### Section 8. Sharing programs, checks and results
@@ -385,6 +385,17 @@ SELECT Sqrt(front*front+rear*rear) STREAM m8 FROM ((A#B)>3) + ((C#D)>3)
 ```
 
 To inspect the compiled plan, save the listing as `f9x.rql` in an empty directory, put the four input files beside it, create the `temp` directory and run `xretractor f9x.rql -c` with the DEFAULT bundle. The unscaled program above uses the declared sensor intervals. The measurement rate is selected separately as described below. [Engine bundles and usage](#running-the-rql-examples) · [front_vib.txt][front-vib] · [front_cur.txt][front-cur] · [rear_vib.txt][rear-vib] · [rear_cur.txt][rear-cur]
+
+**How R1 and R2 compose on `F9_X_Q8` (without running the binary).** Across the four compiler profiles (`matrix/mechanism.tsv` and the frozen plan dumps), neither pass alone collapses the four textual forms into a single shared `Sqrt` computation:
+
+| Profile (paper name) | Active passes | Interleave & shift substrates | `STREAM_SELECT` substrates | Total substrates | Output tails (`m1..m8`) | `Sqrt` evals (`Q=8`) |
+|---|---|---:|---:|---:|---|---:|
+| `NO_R1_NO_R2` (minimal ablation) | none (structural only) | 10 (2 `#`, 2 `>3`; 4 input `>`, 2 shifted `#`) | 4 (one per form) | 14 | `tail=2` (`m1,2,5,6`), `0` (`m3,4,7,8`) | 17,980 |
+| `NO_R1_FACTOR` | R2 only | 10 (both shift styles stay separate) | 2 (sum orders merged per style) | 12 | `tail=2` (`m1,2,5,6`), `0` (`m3,4,7,8`) | 8,990 |
+| `NO_R2_CANON` | R1 only | 4 (2 shared `#` + 2 `>3`) | 2 (sum operand order `(A#B)>3 + (C#D)>3` vs. `(C#D)>3 + (A#B)>3`) | 6 | all `0` | 8,992 |
+| `DEFAULT` (`ALGSTRUCT`) | R1 + R2 | 4 (2 shared `#` + 2 `>3`) | 1 (feeds all 8 monitors) | 5 | all `0` | 4,496 |
+
+Only when R1 first brings both shift forms to `(A#B)>3` and `(C#D)>3` (dropping six substrates and shortening `m1, m2, m5, m6` from `tail=2` to `tail=0`) can R2 canonicalize the sum order and merge all four forms into one `STREAM_SELECT` substrate (14 -> 5 substrates, 4x fewer `Sqrt` evaluations than ablation and 87.5% fewer than natural Flink's 36,000).
 
 <a id="measurement-rate-calibration"></a>
 
@@ -424,7 +435,7 @@ For the retrospective application of the 10% rule, Table 3 gives the time ratios
 
 **Reproduction.** The manifest identifies the engine, experiment data, documentation and binary bundles. From the extracted reviewer package, `bash bin/review.sh` regenerates the analysis. `bash bin/review.sh --remeasure` repeats the deterministic engine measurements on x86-64 or aarch64. The guide specifies the inputs, expected counts and scope of each run. [Repository pins](../MANIFEST.md#1-repositories-and-the-pinned-default-layout) · [Analytic run](../REPRODUCE.md#without-git-from-the-reviewer-mirror) · [Remeasurement](../REPRODUCE.md#without-a-compiler-remeasuring-the-deterministic-quantities) · [Recorded mirror trials](../MIRROR_TRIAL.md)
 
-**What the 15 local acceptance checks covered.** The count in §10 refers to acceptance of the original package on 2026-08-23. The package records the technical checks. The final planning entry belongs to the project's private records.
+**What the 15 local acceptance checks covered.** The count in Section 10 refers to the checks below. The package holds the evidence for checks 1-14; check 15, the completion entry in the project plan, is a planning record outside the package.
 
 | Checks | Acceptance criteria | Evidence in this package |
 |---|---|---|

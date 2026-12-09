@@ -1,6 +1,6 @@
 # Roadmap of the paper
 
-This guide follows the argument of the English conference paper, from the counterexample in Figure 1 to the sharing results in Table 3. Section and page references follow that paper. For definitions of unfamiliar terms, see the [vocabulary](vocabulary.md).
+This guide helps a reader or reviewer navigate the 12-page English conference paper, from the counterexample in Figure 1 to the sharing results in Table 3. Section, equation, theorem, table, figure and page numbers follow the compiled PDF of the paper. The engine pin of this package is `0a465708` ([`MANIFEST.md`](../MANIFEST.md) §1).
 
 ## Why this roadmap exists
 
@@ -9,152 +9,116 @@ A conference paper states its claims compactly and leaves the connections betwee
 - **where each claim is** - the section, definition, theorem, table or figure that carries it;
 - **what kind of evidence backs it** - a proof in the text, a machine-checked proof in Lean, agreement with an independent oracle, or a preregistered experiment with a scripted verdict - and therefore how strong the claim is;
 - **what is context or comparison material** rather than contribution, and **what the paper does not claim**;
-- **where the evidence lives** in this artifact package: the campaign map [`MAP.md`](../MAP.md), the pins [`MANIFEST.md`](../MANIFEST.md) and the reproduction guide [`REPRODUCE.md`](../REPRODUCE.md), whose §6 reruns the Lean checks.
+- **where the evidence lives** in this artifact package.
 
 The roadmap is secondary to the paper: where they differ, the paper is authoritative and the roadmap is to be corrected. It consists of four files:
 
-| File | Content |
+| File | What it gives you |
 |---|---|
-| [`readme.md`](readme.md) | this map: summary, contributions, section map, where the theorems and numbers are, what the paper claims and does not claim |
-| [`lean.md`](lean.md) | the machine status of the proofs: what Lean checks, what is a definition or assumption of the model, what stays outside it |
-| [`examples.md`](examples.md) | worked RQL examples, compiled plans, record values and the evidence cited in each section |
-| [`vocabulary.md`](vocabulary.md) | the terms, written also for a reader without mathematical training |
+| [`readme.md`](readme.md) | reading paths, core intuition, exact section map, evidence hierarchy, scope and non-claims |
+| [`vocabulary.md`](vocabulary.md) | notation and naming tables (math, RQL, artifact), the glossary of the paper's terms, written also for a reader without mathematical training, and the general mathematical and statistical terms |
+| [`examples.md`](examples.md) | runnable RQL examples with compiled plans (`xretractor -c`) and outputs, F9-X four-profile breakdown, ECG offload walkthrough, and per-section evidence links |
+| [`lean.md`](lean.md) | machine status of the Lean 4 proofs: what is proved, what is a model definition or assumption, and what stays outside the model |
 
-## Summary in a few sentences
-
-RetractorDB is a continuous-query engine for edge devices. Every stream has a constant [rational interval](vocabulary.md#rational-number) between records, and the compiler turns an RQL program into a plan executed deterministically. The paper asks when the compiler may share [materialized](vocabulary.md#materialization) subplans of one program, and how this affects the writes to intermediate streams, the work performed and the [slot compute time](vocabulary.md#compute-time). Structural similarity is not enough, because a [shift](vocabulary.md#shift) of the inputs of an [interleave](vocabulary.md#interleave) can change the order of records at the same rate and origin. [R1](vocabulary.md#r1) rewrites the interleave when the input shifts span the same time. It preserves the indexed values and may shorten the [tail](vocabulary.md#startup-tail). [R2](vocabulary.md#r2) shares a computation when the [canonical keys](vocabulary.md#canonical-key) are equal and every output keeps its public schema. All compared properties follow from the plan itself, without cost estimates.
-
-In a [preregistered](vocabulary.md#preregistration) campaign with eight equivalent monitors, the compiler alone finds sharing in three program families. The [logical materialization-write bytes](vocabulary.md#logical-byte) per public record fall by 50.0-58.3% against the [minimal ablation](vocabulary.md#ablation). The [median ratios](vocabulary.md#median-ratio) of slot compute time are 0.740-0.980, and the upper limits of their 95% [confidence intervals](vocabulary.md#confidence-interval) lie below the 1.05 bound. In an earlier campaign no cell met the 10% speedup criterion. This justifies the choice of write volume as the primary sharing metric, with a separate time bound.
-
-## Thesis and three contributions, in order of importance
-
-1. **Materialization sharing admitted by an equivalence guard** (the axis of the paper). R1 checks exact equality of the time spanned by the shifts around an interleave (`i·Δa = k·Δb`). R2 checks equality of canonical keys after ordering the operands of each stream sum in the fingerprint. Both tests rely on the plan. The passes themselves are not new techniques. The contribution is the use of the matched-shift identity in a guarded plan normalization that preserves public outputs. Campaign results are in Section 8, Table 3 and Figure 3.
-2. **Plan-derived startup boundaries**. A static calculus of the [logical origin `O`](vocabulary.md#logical-origin) and the [startup tail `W`](vocabulary.md#startup-tail) for every studied operator kind. Every tail rule costs [`O(1)`](vocabulary.md#constant-time). Determining the origin may require a search of a nondecreasing [read map](vocabulary.md#read-map). The calculus agreed with an independent event-driven [oracle](vocabulary.md#oracle) on every observed node of 10,010 plans for each of two [seeds](vocabulary.md#seed). It is a result in its own right (it derives what PolyGraph leaves to the designer) and at the same time the validity condition of both campaigns. Section 5, Table 1.
-3. **Plan size as a failed cost proxy** (a negative result, subordinate to contribution 1). In 13 cells and 780 runs no cell reaches the 10% improvement threshold, although normalization removes 1.6-30.0% of tokens and one to three nodes. Design implication: optimizer evaluation should measure materialization traffic or executed work, not plan size. Section 7, Table 2.
-
-## How the paper is built
-
-The order of sections follows the order of derivation, not the chronology of the work. First the problem and the model (1-3), then the formal definition of what a transformation must preserve and the theorem on R1 (4), then the calculus of startup boundaries, which derives `O` and `W` from the plan so that admissibility can be judged before execution (5); the relation itself is defined in Section 4.2 (Definition 4.2). Method and preregistration (6) deliberately stand before both campaigns: the freezing of thresholds is described before any result. The plan-size campaign (7) precedes the sharing campaign (8), because it supplies its metric (materialization bytes, not time), the decisive class (`Q = 8`, from cell `W9_Q08`) and the reason time enters only as a price bound. Related work (9) defends the narrowed novelty through three boundaries, the limitations (10) set the scope of the claims, and the conclusion (11) gives one design lesson.
-
-## Section map
-
-| Section | Pp. | What it describes | Role |
-|---|---|---|---|
-| Abstract | 1 | The shift counterexample, the sharing condition, numbers from both campaigns | Entry point; the oracle agreement over nine operator kinds returns in Section 5 (campaign K24e), the campaign numbers in Sections 7-8 |
-| 1 Introduction | 1-2 | Edge context, the research question, the counterexample `(A>1)#(B>1)` versus `(A#B)>2` (Fig. 1), the notions of substrate, origin and tail, the model `(s_n, Δ)`, the dependency between the two campaigns, three contributions | **Important**: the paragraphs "The question" and "Contributions" are the shortest complete version of the thesis |
-| 2.1 Architecture | 3 | Three programs: `xretractor`, `xqry`, `xtrdb`; artifacts (payload, schema descriptor, null/gap index) that let an external oracle check determinism after execution | Context |
-| 2.2 Plan normalization with the guard | 3 | The R1 rate condition, R2 key equality (Fig. 2), the check of ordered public field names, five [profiles](vocabulary.md#profiles) (`STRUCT`, `ALGSTRUCT` and three auxiliary), logical materialization-write bytes per public record | **Core of the mechanism** and definition of the metric of Section 8 |
-| 2.3 What the specification is relieved of | 3 | Specification study: RQL, Python and Flink agree with the oracle in 15 cells; the edit-site metric was uninformative | Supporting material, not a contribution |
-| 3 ECG example | 3-4 | A Pan-Tompkins-style feature pipeline on MIT-BIH record 205: a listing of the five stages up to the feature stream `qrs_feat`, with prose on the exact input interval `1/360`, the window idiom of the 25-tap bandpass, the envelope and the threshold; the filter coefficients are in the documentation, and the offload variant with de-interleave is in the engine pin, with its text in [examples](examples.md#example-ecg) | Illustration on real data; the only place outside the generated corpus. Not a clinical detector |
-| 4 Formal foundations | 4-5 | Def. 4.1, RQL operators, interleave formula (1), shift (2), Def. 4.2 (`Obs = Val ; Lat`, equations 3-5), **Theorem 4.3** with proof, the structural-similarity counterexample | **Formal core** |
-| 5 Startup boundaries | 5-7 | The calculus of `O` and `W` (equation 8, Table 1 on p. 7), the interleave tail in phase form (9) and closed form (10), oracle verification, the status of this measurement (a retrospective confirmation) | **Contribution 2** and validity condition of the campaigns |
-| 6 Method and preregistration | 6-7 | Freezing of metrics, thresholds and the decision script, Raspberry Pi 400 platform with PREEMPT_RT, probe, measurement discipline, disclosure of generative-AI use | Credibility of the results |
-| 7 Plan-size campaign | 7-8 | Protocol (5 profiles, 7 families, 13 cells, 780 runs), Table 2, negative controls, secondary metrics in both directions, compile-time ratios, the W9 family as the materialization hypothesis | **Contribution 3** and justification of the metric of Section 8 |
-| 8 Sharing campaign | 8-10 | [Families F9-R2, F9-R1, F9-X](vocabulary.md#f9-families), the `Q` grid, [measurement-rate calibration](examples.md#measurement-rate-calibration), thresholds (40% of bytes, time ≤ 1.05), correctness gates, Table 3, Figure 3 (the reduction curve over `Q`), the work counter against Flink, check of the Flink ports, scope of the result with the trend controls, the identical-plan controls and one post hoc check | **Main result of the paper** |
-| 9 Related work | 10-11 | Shared state (Noria, ISQM, GroupShare, FunShare, STREAM, Hamlet, DBSP...), three differences, synchronous languages, SDF/CSDF/PolyGraph, DSMS/TSDB, scope of the literature search | Defense of the narrowed novelty; the "three differences" block matters, the rest is background |
-| 10 Limitations | 11-12 | Scope `Q = 8`, no standard benchmark, applicability of R1/R2 to existing programs (0 in the shipped examples), incompleteness of the guard, semantic boundaries, scope of the machine evidence, reproduction | **Important** for reading the strength of the claims correctly |
-| 11 Conclusion | 12 | One design lesson and open questions | Closing summary |
-
-## Theorems, definitions and proofs - where to look
-
-- **Definition 4.1** (Section 4.1, p. 4). A stream is a [regular time series](vocabulary.md#stream) `((s_n)_{n ≥ O_S}, Δ)` with rational `Δ`. Its realization has the form `(S, O_S, W_S)`. Equation (1) defines the interleave through complementary inhomogeneous [Beatty sequences](vocabulary.md#beatty-sequences) at rational parameters, prior work cited in the paper (Beatty 1926, Fraenkel 1969; keys `beatty1926`, `fraenkel1969`); it is not a contribution of this paper. A shift by `m` from equation (2) gives origin `O_S+m` and tail `max(0, W_S-m)`.
-- **Definition 4.2** (Section 4.2, p. 4): the most important definition of the paper. The [observation](vocabulary.md#observation) splits into a value part `Val` (interval, origin, schema, records with the null bitmap, gaps, materialization contract) and a latency part `Lat` (the tail in slots). A transformation is **[admissible](vocabulary.md#admissible-transformation)** (equation 5) when it preserves `Val` exactly and does not lengthen the tail of any public output. The relation is a [preorder](vocabulary.md#preorder), not an equivalence (footnote). This distinguishes the paper from GroupShare/FunShare, whose condition covers performance only.
-- **Theorem 4.3** (Section 4.2, p. 5): the R1 transformation `φ(τ_i(A), τ_k(B)) → τ_{i+k}(φ(A,B))` with `i·Δa = k·Δb` preserves the interval, the origin and the indexed records, and the tail of the right side is no longer. In the RQL fragment without `VAR`, with schemas, gaps and materialization preserved, the transformation is admissible. The proof below the theorem derives the equality of values from the shift of the [progress maps](vocabulary.md#read-map) by `i` and `k` in equation (7), and the tail inequality from the comparison of terms `R'_n ≥ R_n - L`. It also shows a [strict instance](vocabulary.md#strict-inequality) with tails 2 and 0.
-- **Machine status of the proof** - what Lean checks in Theorem 4.3 and in its transfer to public outputs: [separate file](lean.md#machine-status-thm-4-3).
-- **The interleave tail and the other rules of Table 1** (Section 5, pp. 5-7) - the machine status of each rule: [separate file](lean.md#machine-status-table-1).
-- **Counterexample** (end of Section 4, p. 5, and Figure 1). Replacing `φ(τ_1(A), τ_1(B))` with `τ_2(φ(A,B))` preserves rate and origin, but selects different source records in two slots of every period of three slots. For the data used in the paper the values of these records differ too. This is the main argument that [structural similarity](vocabulary.md#structural-similarity) is not enough for a rewrite.
-- **[Non-locality of the interleave tail](vocabulary.md#non-locality)**. The phase term in equation (10) of Section 5 explains why the two input tails alone cannot determine the output tail. The [supporting measurements](examples.md#interleave-phase-evidence) show how much a rule that ignores phase underestimates it.
-
-## Numerical results - where to look
-
-- **Table 3** and **Figure 3** (both p. 9): the main result. For `Q = 8`: byte reduction against the ablation 50.0% ([F9-R2, F9-R1](vocabulary.md#f9-families)) and 58.3% ([F9-X](vocabulary.md#f9-families)), against the natural Flink plan 87.5% and 84.4%; time ratios 0.917, 0.980, 0.740 with the upper limits of the intervals below 1.05. Figure 3 shows that the measured reduction curve over `Q` reproduces the frozen prediction.
-- **Section 8, paragraph "Result"**: the [work counter](vocabulary.md#work-counter) (costly expression evaluations in F9-R2 and F9-X, interleave branch selections in F9-R1) falls by 87.5% against the natural Flink plan in all three families, so work falls together with write volume. The per-family counts of bytes, appends, work and substrates across `Q` are in the [campaign counts](examples.md#sharing-counts).
-- **Table 2** (p. 7): 13 cells of the plan-size campaign; closest to the threshold `W9_Q08` = 0.913, one regression `W3_d3` = 1.103.
-- **Table 1** (p. 7): the rules of the startup calculus for every operator kind.
-
-## What matters and what is only comparison material
-
-**Core - the contribution rests on this:**
-- Definition 4.2 and Theorem 4.3 with its proof, and the counterexample of Figure 1.
-- The paragraph "The admissibility guard" in Section 2.2 (what exactly the canonical key compares) and the definition of the logical materialization-write byte.
-- The calculus of Section 5 (Table 1, equations 9-10), its proof in the Lean model and the verification of the implementation by the oracle.
-- Section 8: the result for the decisive class `Q = 8` against the **minimal ablation** - this is the key comparison.
-
-**Justification of the method - important, but subordinate:**
-- Section 7: the negative result that explains why the metric is the materialization byte and time only the price.
-- Section 6: preregistration and measurement discipline, on which the credibility of the verdicts depends.
-- The seven correctness [gates](vocabulary.md#gate) of Section 8, including `public_identity`. Each was run in three families before the metric was read, giving 21 `clean` results.
-
-**Comparison material and context - not a contribution:**
-- **[The natural Apache Flink plan](vocabulary.md#flink-plan)**: a reference on the plan side only (substrate and byte counts). It enters the 40% threshold, but RetractorDB and JVM times are not compared. Against it the metric is almost binary (`1 - 1/Q`), so it confirms sharing, not its effectiveness.
-- **The manual Flink plan**: it reproduces the dumped `ALGSTRUCT` plan, so it is a ceiling rather than a blind test; no threshold rests on it.
-- **[Post hoc analyses](vocabulary.md#post-hoc-analysis) and threshold-free checks in Section 8, "Scope of the result"**: without a threshold the paper reports the ratios for `Q = 1, 2`, that is trend controls planned in advance (R1 raises the median by 30-63%), a post hoc F9-R1 check at `Q = 1` comparing means and p99 (R1 moves work between slots without changing its total), and controls with identical plans (0.986 for F9-R1 - hence the effect of R1 on time is unresolved). All are observations, not tested hypotheses. For the retrospective comparison with the 10% rule, see the [supporting analysis](examples.md#retrospective-comparison).
-- **Secondary metrics of Section 7** ([p99, p999](vocabulary.md#p99), [queue-emission latency](vocabulary.md#queue-emission-latency)) and the **failed plan-cost model** (one sentence in Section 10, "Semantic and implementation boundaries") - they show that there is no predictor; they do not replace the main verdict.
-- **Section 2.3** (specification study) - the metric proved uninformative; no user study.
-- **The ECG example (Section 3)** - shows the language on real data; not part of any campaign.
-- **Section 9** outside the "three differences" block - literature background. The block itself matters: it grants priority for automatic sharing (Noria, ISQM) and for a preservation condition (GroupShare), and draws the novelty through three boundaries: the unit of sharing (a substrate with rate, origin and tail), who fixes identity and when (the compiler, one program, before execution, without estimates) and the preservation condition (exact `Val` and non-increasing `Lat`, derived from the plan).
-
-**Earlier work, cited, not claimed as new:** Beatty sequences and Fraenkel's partition theorem as the basis of the interleave (prior work, cited in Sections 1 and 4.1 as `beatty1926`, `fraenkel1969`), the R1 and R2 passes themselves (Hirzel's catalog), determinism (synchronous languages), static rate analysis (SDF, CSDF, Lucy-n).
-
-## Key terms
-
-The definitions are in a separate [vocabulary](vocabulary.md), written also for a reader without mathematical training. The most important entries:
-
-- stream and time: [slot](vocabulary.md#slot), [rational interval](vocabulary.md#rational-number), [logical origin `O`](vocabulary.md#logical-origin), [startup tail `W`](vocabulary.md#startup-tail);
-- operators: [interleave `#`](vocabulary.md#interleave), [de-interleave](vocabulary.md#de-interleave), [shift `>`](vocabulary.md#shift), [stream sum `+`](vocabulary.md#stream-sum);
-- the interleave tail: [phase form](vocabulary.md#phase-form), [closed form](vocabulary.md#closed-form), [non-locality](vocabulary.md#non-locality);
-- equivalence: [`Val` and `Lat`](vocabulary.md#observation), [value equivalence](vocabulary.md#value-equivalence), [admissible transformation](vocabulary.md#admissible-transformation), [preorder](vocabulary.md#preorder);
-- compiler: [substrate](vocabulary.md#substrate), [materialization](vocabulary.md#materialization), [R1](vocabulary.md#r1), [R2](vocabulary.md#r2), [canonical key](vocabulary.md#canonical-key), [guard](vocabulary.md#guard), [profiles](vocabulary.md#profiles);
-- experiment: [minimal ablation](vocabulary.md#ablation), [decisive class `Q = 8`](vocabulary.md#q), [logical materialization-write byte](vocabulary.md#logical-byte), [work counter](vocabulary.md#work-counter), [preregistration](vocabulary.md#preregistration), [confidence interval](vocabulary.md#confidence-interval).
+For campaign provenance, revision pins and reproduction commands, see [`MAP.md`](../MAP.md), [`MANIFEST.md`](../MANIFEST.md) and [`REPRODUCE.md`](../REPRODUCE.md) (§6 reruns the Lean checks).
 
 ## Reading paths
 
-- **5 minutes**: the abstract, the paragraphs "The question" and "Contributions" in Section 1, Figure 1, Table 3.
-- **30 minutes**: in addition Section 2.2, Definition 4.2, Theorem 4.3 (without the proof), Table 1, Section 8 up to the paragraph "Result", Section 10.
-- **Formal verification**: Section 4 in full with the proof, Section 5 with the derivation of equation (10), Section 10 "Scope of the machine evidence", then the [machine status of the proofs](lean.md), and then the proof mode of this package ([`REPRODUCE.md`](../REPRODUCE.md) §6).
-- **Empirical verification**: Section 6, then Sections 7 and 8 with the gates; the protocols, raw tables and decision scripts are in `rdb-experiment` and in this package ([`MAP.md`](../MAP.md)), and Section 10 "Reproduction" describes reproduction without git and a compiler ([`REPRODUCE.md`](../REPRODUCE.md) §3).
+- **5 minutes:** Abstract, Section 1 ("The question" and "Contributions"), Figure 1, Table 3.
+- **30 minutes:** add Section 2.2 (with Figure 2), Definition 4.2, Theorem 4.3 (without proof), Table 1, Section 8 up to "Result", and Section 10.
+- **Formal verification:** Section 4 in full, Section 5 (derivation of eq. 10), Section 10 ("Scope of the machine evidence"), [`lean.md`](lean.md), and proof mode in [`REPRODUCE.md`](../REPRODUCE.md) §6.
+- **Empirical verification:** Section 6, Sections 7-8 with the correctness gates, [`examples.md#examples-and-supporting-evidence`](examples.md#examples-and-supporting-evidence), [`MAP.md`](../MAP.md), and mirror-only reproduction without git or a compiler in [`REPRODUCE.md`](../REPRODUCE.md) §3.
 
-## What the paper does not claim
+## The core idea in one minute
 
-- It does not claim that sharing always pays off - profitability was decided only for `Q = 8`; at `Q = 1, 2` R1 raises the median time.
-- It does not compare the speed of RetractorDB and Flink, nor does it assess Flink's ability to share.
-- It does not measure how often equivalent forms occur in real programs; in the 27 shipped examples sharing does not occur at all.
-- It does not claim that the guard finds all equivalent subplans - it is deliberately incomplete (ISQM with SMT recognizes more, at the price of a solver and dependence on query order).
-- It does not propose materialization bytes as a predictor of time (the same 50% reduction gives ratios 0.917 and 0.980).
-- It gives no real-time guarantee - the reported maxima are empirical.
-- The ECG pipeline is not a clinical detector.
+RetractorDB is a deterministic continuous-query engine for edge devices. Every stream has a constant [rational interval](vocabulary.md#rational-number) `Δ` between records, fixing a logical slot grid before execution. The paper asks when the compiler may share [materialized](vocabulary.md#materialization) intermediate streams ([substrates](vocabulary.md#substrate)) within one RQL program, and what happens to write volume, executed work and [slot compute time](vocabulary.md#compute-time).
 
-## What the paper does claim and prove
+**Why structural similarity is not enough.** [Interleave `#`](vocabulary.md#interleave) merges two streams in proportion to their rates (with `Δa = 1/10`, `Δb = 1/5`, two records of `A` per record of `B`). Replacing `(A>1)#(B>1)` with `(A#B)>2` keeps the exact same rate and [logical origin](vocabulary.md#logical-origin) (`2`), yet alters two of every three records (Figure 1). Only when both input [shifts](vocabulary.md#shift) span the same time (`i·Δa = k·Δb`, e.g. `(A>2)#(B>1)` vs. `(A#B)>3`) are all indexed records preserved, and the rewrite can shorten the [startup tail](vocabulary.md#startup-tail) (Theorem 4.3).
 
-The claims of the paper have different strengths. Below they are grouped by the kind of evidence, from the strongest.
+**Two plan-only passes behind a static guard.** [R1](vocabulary.md#r1) factors matched input shifts out of an interleave when `i·Δa = k·Δb` in exact rational arithmetic. [R2](vocabulary.md#r2) canonicalizes the two children of each [stream sum `+`](vocabulary.md#stream-sum) and merges explicit `SELECT` computations whose [canonical keys](vocabulary.md#canonical-key) match (interval, input program, resolved field programs, output shapes), while checking that ordered public output schemas stay unchanged. Origin `O` and tail `W` follow deterministically from the plan (Section 5), so admissibility needs no data sampling, cardinality estimates or submission-order assumptions.
 
-**Proved mathematically and machine-checked (Lean 4 with Mathlib, over unbounded integers; files, theorems and engine tests are given in the [machine status of the proofs](lean.md)):**
-- At the interleave node the R1 transformation `φ(τ_i(A), τ_k(B)) → τ_{i+k}(φ(A,B))` with `i·Δa = k·Δb` preserves the interval, the logical origin and every indexed record (Theorem 4.3, value part) [(R1 example)](examples.md#example-r1).
-- The tail of the right side is no longer than the tail of the left side, and the inequality can be strict (tails 2 and 0 in the example from the proof), so R1 can shorten the startup delay (Theorem 4.3, latency part) [(R1 tail example)](examples.md#example-tail).
-- The exact interleave tail has the phase form (9), equal to the closed form (10), computed in constant time (Section 5).
-- The other rules of Table 1 are exact in the same availability model: the origin is exact and the tail least. The model covers `Θ` and `~Θ` over every input the compiler accepts (Section 10, "Scope of the machine evidence"; `retractordb` #651, included in the artifact pin `0a465708`), with the compiler's interval rule confirmed by a test, not a proof ([machine status](lean.md#machine-status-table-1), [the paper's scope sentence](lean.md#paper-scope-sentence)).
-- In a plan model built from the operators of Table 1 the rules give an exact origin and the least tail at every node, and R1 preserves interval, origin and records and does not lengthen the tail at every unchanged downstream node, public outputs included (paragraph after the proof of Theorem 4.3). This proof assumes that a record depends only on the records the node reads (the counterpart of the fragment without `VAR`) and takes the emission time `(n+1+W)·Δ` as a definition of the model; schema, gaps and the materialization contract are outside the model.
+**Why the primary metric is write volume, not plan size or speedup.** An earlier [preregistered](vocabulary.md#preregistration) campaign (Section 7) showed that removing 1.6-30.0% of tokens and 1-3 nodes failed to reach a 10% compute-time improvement in all 13 cells, while the only family with halved in-memory materialization (`W9`) gave the lowest time ratios. The sharing campaign (Section 8) therefore measures [logical materialization-write bytes](vocabulary.md#logical-byte) per public record as the primary metric and bounds the timing price at 1.05. At the preselected decisive class `Q = 8`, the compiler alone cuts write bytes by 50.0-58.3% against each family's [minimal ablation](vocabulary.md#ablation) (84.4-87.5% against the natural Flink plan), with median slot-time ratios 0.740-0.980 and all upper 95% confidence limits below 1.05.
 
-**Proved in the text, without machine checking:**
-- In the RQL fragment without `VAR`, with public schemas, gaps and materialization preserved, R1 is an admissible transformation in the sense of Definition 4.2 on all public outputs. Values are preserved and no tail grows. The step from the node to the outputs rests on [induction over the DAG](vocabulary.md#graph-induction) and on the rules of Table 1 being [nondecreasing](vocabulary.md#nondecreasing) in the input tails. Lean also checks this step in the plan model (above); what remains without machine checking are the conditions on schemas, gaps and materialization, and the engine satisfying the record-locality assumption.
-- Structural similarity is not enough for sharing. The counterexample `φ(τ_1(A), τ_1(B))` versus `τ_2(φ(A,B))` preserves rate and origin, but selects different source records in two slots of every period of three slots. Execution on distinguishable data shows the corresponding differences in values (Figure 1, end of Section 4). [Data and results of the example](examples.md#counterexample-r1).
+## How the paper is built and section map
 
-**Stated in the text as properties of the construction, without a separate proof:**
-- Equality of canonical keys implies value equivalence. The converse does not hold, so the guard is [deliberately incomplete](vocabulary.md#sound-incomplete) (Sections 2.2 and 10) [(R2 example)](examples.md#example-r2).
-- The logical origin and the tail follow from the plan (the program and the intervals), so the admissibility decision does not depend on data, cardinality estimates or query submission order (Sections 1, 2.2 and 9).
+Sections follow the order of derivation rather than chronology: problem and system (1-3) -> formal admissibility relation and R1 theorem (4) -> static calculus of `O` and `W` that makes admissibility decidable from the plan (5) -> preregistration and measurement discipline before any result (6) -> plan-size negative result justifying the metric, `Q = 8` and the 1.05 time bound (7) -> main sharing campaign (8) -> novelty boundaries in related work (9) -> limitations (10) -> one design lesson (11).
 
-**Confirmed empirically against an independent oracle (full agreement of the implementation, but not a proof about the C++ code):**
-- Following Table 1, the compiler determines the exact origin and tail at every observed node, for the nine operator kinds of the generated corpus, without overestimates or underestimates, on 10,010 plans for each of two seeds (Section 5; campaign K24e). The record window in the `SELECT` list, the row of Table 1 that corpus could not reach, was checked separately in campaign K24f ([`MAP.md`, K24f row](../MAP.md)). The rules themselves are proved in the model (above); the oracle checks that the implementation realizes them.
+| Section (exact PDF title) | Pp. | Content | Role |
+|---|---|---|---|
+| Abstract | 1 | Shift counterexample, sharing condition, static calculus and oracle scope, numbers from both campaigns | Entry point |
+| 1 Introduction | 1-2 | Edge context, single research question, counterexample `(A>1)#(B>1)` vs. `(A#B)>2` (Fig. 1), substrate/origin/tail, model `(s_n, Δ)`, link between the two campaigns, three contributions | **Core:** "The question" and "Contributions" state the complete thesis |
+| 2 System (2.1 Architecture; 2.2 Guarded Plan Normalization; 2.3 What the Specification No Longer Owns) | 2-3 (2.1-2.3 on p. 3) | Intro on p. 2; on p. 3: `xretractor`/`xqry`/`xtrdb` and deterministic artifacts (2.1); R1, R2, admissibility guard (Fig. 2), five [profiles](vocabulary.md#profiles) and logical materialization-write byte (2.2); source-level study across RQL/Python/Flink in 15 cells, uninformative edit-site metric (2.3) | **2.2 is the mechanism core** and defines the metric of Section 8; 2.1 and 2.3 are context |
+| 3 Example: ECG Feature Pipeline | 3-4 | Five-stage Pan-Tompkins-style pipeline on MIT-BIH record 205 (`1/360` s, 25-tap bandpass, envelope, threshold) through `qrs_feat`; offload variant with de-interleave is in [`examples.md#example-ecg`](examples.md#example-ecg) | Illustration on real data; not a clinical detector, not part of any campaign |
+| 4 Formal Foundations | 4-5 | Def. 4.1 (p. 4), RQL operators, interleave eq. (1), shift eq. (2), Def. 4.2 (`Obs = Val ; Lat`, eqs. 3-5, p. 4), **Theorem 4.3** with proof (eqs. 6-7, p. 5), Lean summary, structural-similarity counterexample | **Formal core** |
+| 5 Plan-Derived Startup Boundaries | 5-6 (Table 1 on p. 7) | Static calculus of `O` and `W` (eq. 8, interval rules of `Σ`, `Θ`, `~Θ`, Table 1), interleave tail in phase form (9) and closed form (10), oracle check on 10,010 plans x 2 seeds, retrospective confirmation status | **Contribution 2** and validity condition of both campaigns |
+| 6 Method and Preregistration | 6 | Frozen metrics/thresholds/decision scripts, Raspberry Pi 400 with `PREEMPT_RT`, probe, measurement discipline, generative-AI disclosure | Methodological credibility |
+| 7 Plan Size Fails as a Cost Proxy | 7-8 | Protocol (5 profiles, 7 families, 13 cells, 780 runs), Table 2 (p. 7), negative controls, secondary metrics in both directions, compile-time ratios, `W9` materialization hypothesis | **Contribution 3** (negative result) and justification of Section 8 |
+| 8 Equivalence-Guarded Materialization Sharing | 8-10 | [F9-R2, F9-R1, F9-X](vocabulary.md#f9-families), `Q` grid, calibration, thresholds (40% bytes, time <= 1.05), 7 correctness gates (21 `clean`), Table 3 and Fig. 3 (p. 9), work counter vs. Flink, Flink plan checks, scope with `Q = 1, 2` controls, post hoc check and identical-plan controls | **Main result (Contribution 1)** |
+| 9 Related Work | 10-11 | Shared state (Noria, ISQM, GroupShare, FunShare, STREAM, Hamlet, DBSP, `μ`Wheel, etc.), **three differences**, synchronous languages, SDF/CSDF/PolyGraph, DSMS/TSDB, literature-search scope | Defends narrowed novelty; the "three differences" block is key |
+| 10 Limitations and Threats to Validity | 11-12 | Scope `Q = 8`, no standard benchmark, applicability (0 sharing in 27 shipped examples), guard incompleteness, semantic/implementation boundaries, scope of machine evidence, reproduction | **Essential** for gauging claim strength |
+| 11 Conclusion | 12 | One design lesson (measure materialization/work directly, not plan size) and open questions | Closing takeaway |
 
-**Shown in a preregistered experiment (frozen thresholds and decision rule, verdict from the script):**
-- At `Q = 8` the compiler alone finds sharing in all three families (F9-R2, F9-R1, F9-X), while the rule required two (Section 8).
-- The logical materialization-write bytes per public record fall by 50.0-58.3% against the minimal ablation and by 84.4-87.5% against the natural Flink plan; both reductions exceed the 40% threshold (Table 3).
-- The time price stays within the bound: the upper limits of the 95% intervals of the median ratio of slot compute time lie below 1.05 (ratios 0.917, 0.980, 0.740).
-- The [seven correctness checks](examples.md#sharing-gates) across three families gave 21 `clean` results. In the finite campaign runs the public artifacts were identical between profiles with the same R1 state. Between R1 states the comparison required, among other things, an agreeing common prefix of at least 2,000 records and at least as many records with R1 on as with R1 off.
-- Not only the write volume falls, but also the work performed: the work counter falls by 87.5% against the natural Flink plan in all three families (the [campaign counts](examples.md#sharing-counts) give the reductions against the ablation). The counter was fixed before measurement but is reported without a threshold, so it has no scripted verdict.
-- In the seven studied families a smaller plan is not by itself evidence of slot headroom: in 13 cells and 780 runs normalization removes 1.6-30.0% of tokens and one to three nodes, and no cell reaches the 10% improvement threshold of the median slot compute time; the persistent materialization stays byte-identical (Section 7, Table 2).
+## Contributions, theorems and key numbers
 
-**The design lesson the paper derives from this (Section 11):** optimizer evaluation should measure materialization write volume or repeated work directly instead of inferring a benefit from plan size, and algebraic sharing should target those costs.
+1. **Equivalence-guarded materialization sharing (Contribution 1, paper axis).**
+   - *Mechanism:* Section 2.2 ("The admissibility guard", Figure 2) defines R1 (`i·Δa = k·Δb`) and R2 key equality (interval, canonicalized `FROM` tree, resolved field programs, output shapes) plus ordered public field-name checks. Neither pass is a new technique; the contribution is using the shift-matching value identity in a guarded, estimate-free plan normalization that preserves public streams.
+   - *Formal basis:* **Definition 4.1** (p. 4) defines regular time series `((s_n)_{n ≥ O_S}, Δ)` and realizations `(S, O_S, W_S)` with interleave (eq. 1, via complementary inhomogeneous Beatty sequences at rational parameters, prior work of Beatty 1926 and Fraenkel 1969) and shift (eq. 2). **Definition 4.2** (p. 4) splits observation into `Val` (interval, origin, ordered schema, records + null bitmap, gaps, materialization contract) and `Lat` (startup tail in slots); an [admissible transformation](vocabulary.md#admissible-transformation) (eq. 5) preserves `Val` exactly and never lengthens `Lat` (a [preorder](vocabulary.md#preorder), not an equivalence). **Theorem 4.3** (p. 5) proves that R1 preserves interval, origin and indexed records and never lengthens the tail, with a strict instance (tails 2 and 0); in the RQL fragment without `VAR`, with schemas, gaps and materialization preserved, it is admissible. The counterexample at the end of Section 4 (Figure 1, symbolic records `a_k`, `b_k`; concrete numeric execution in [`examples.md#counterexample-r1`](examples.md#counterexample-r1)) shows why structural similarity alone fails.
+   - *Empirical results (Section 8, Table 3 and Figure 3, p. 9):* at decisive `Q = 8`, byte reductions are **50.0%** (F9-R2, F9-R1) and **58.3%** (F9-X) against minimal ablation, and **87.5%** / **84.4%** against natural Flink (threshold: >= 40% against both). Median slot-time ratios against ablation are **0.917** [0.915, 0.927] (F9-R2), **0.980** [0.950, 0.993] (F9-R1) and **0.740** [0.721, 0.744] (F9-X), all upper 95% CI bounds below **1.05**. The [work counter](vocabulary.md#work-counter) falls by **87.5%** against natural Flink in all three families (and by factors of 2, 5 and 4 against minimal ablation; [`examples.md#sharing-counts`](examples.md#sharing-counts)). Figure 3 reproduces the frozen reduction curve across `Q`.
+
+2. **Plan-derived startup boundaries (Contribution 2, validity basis of both campaigns).**
+   - Section 5 (eqs. 8-10, Table 1 on p. 7) derives exact logical origin `O` and least startup tail `W` statically from the plan. Every tail rule costs `O(1)` (including the closed-form interleave tail, eq. 10); origins use `O(1)` formulas or search a nondecreasing read map `f_ι`.
+   - An independent event-driven [oracle](vocabulary.md#oracle) matched the compiler on every observed node across 10,010 plans for each of two seeds in all nine operator kinds of the generated corpus (K24e); the `MIN(e : N)` record-window row was verified separately (K24f, [`MAP.md`](../MAP.md)). This derives what PolyGraph leaves to the designer and underpins the `Obs` comparisons in Sections 7-8.
+   - *Artifact note on phase dependence:* equation (10) shows that the interleave tail depends on phase (`p, q`), not only on input tails. The artifact calls this [non-locality](vocabulary.md#non-locality) and shows how much a rule that ignores phase underestimates the tail ([`examples.md#interleave-phase-evidence`](examples.md#interleave-phase-evidence)); the paper states equation (10) without this term.
+
+3. **Plan size as a failed cost proxy (Contribution 3, negative result subordinate to Contribution 1).**
+   - Section 7 (Table 2, p. 7): across 5 profiles, 7 families, 13 timed cells and 780 runs, normalization removes 1.6-30.0% of compiled tokens (in the 11 non-control cells) and 1-3 plan nodes, yet **0/13** cells reach the 10% slot-time improvement threshold (12 neutral, 1 regression `W3_d3` = 1.103; closest `W9_Q08` = 0.913), while persistent materialization stays byte-identical. Compile-time ratios peak at 1.894 (W4), 1.370 and 1.328 across the full compile grid, with only one cell improving by > 10% (0.888).
+
+## Reading the proof of Theorem 4.3
+
+The proof (Section 4.2, p. 5) has three steps, each with a different kind of evidence.
+
+- **Values at the interleave node.** Under the rate condition `i·Δa = k·Δb`, any `L = i+k` consecutive interleave records hold `i` records of `A` and `k` of `B`. The [progress maps](vocabulary.md#read-map) therefore shift by exactly `i` and `k` when the index moves back by `L` (equation 7), the same constituent is selected in every slot, and the left side yields record `c_{n-L}` of the right side. The origin threshold moves by `L` as well. Lean checks this step ([machine status](lean.md#machine-status-thm-4-3)).
+- **Tail at the interleave node.** Each term `R'_n` of the interleave tail (equation 9) of the shifted inputs satisfies `R'_n ≥ R_n - L`, so the left side's tail is never shorter than `max(0, W - L)`, the tail of the right side. With `Δa = 1/10`, `Δb = 1/5`, `i = 2`, `k = 1` and zero input origins and tails, the tails are 2 and 0: a [strict instance](vocabulary.md#strict-inequality) ([R1 tail example](examples.md#example-tail)). Lean checks the inequality and the strict instance.
+- **From the node to the public outputs.** By [induction over the DAG](vocabulary.md#graph-induction): in the fragment without `VAR`, every downstream operator selects records by index, so the indexed values reach the outputs unchanged, and the tail rules of Table 1 are [nondecreasing](vocabulary.md#nondecreasing) in the input tails, so no output tail grows. Lean checks this step in a plan model built from the operators of Table 1, under the assumption that a record depends only on the records its node reads (`EvalLocal`). Without machine checking remain the conditions on schemas, gaps and the materialization contract, which the compiler checks (Section 2.2), and the engine's satisfying the record-locality assumption.
+
+## Evidence strength by claim
+
+| Evidence tier | What it establishes | Limits and pointers |
+|---|---|---|
+| **Machine-checked proof (Lean 4 + Mathlib, unbounded integers)** | At the interleave node: R1 preserves interval, origin and indexed records, never lengthens the tail, and has a strict instance (2 -> 0) (Thm. 4.3). Interleave tail phase form (9) is least and equals closed form (10). All other Table 1 rules are exact (including `Θ`/`~Θ` over every input the compiler accepts), and in a plan model built from Table 1 operators R1 propagates to unchanged downstream nodes including public outputs. | `emitTime = (n+1+W)·Δ` is a model definition; `EvalLocal` (no `VAR`) is an assumption; the compiler's interval rule for `Θ`/`~Θ` is tested, not proved; schemas, gaps, materialization, R2 and C++ code stay outside the model. Details: [`lean.md`](lean.md), [`REPRODUCE.md`](../REPRODUCE.md) §6. |
+| **Paper proof (not machine-checked)** | Admissibility of R1 in the sense of Def. 4.2 in the `VAR`-free fragment when public schemas, gaps and materialization are preserved (DAG induction + monotone Table 1 rules). Refutation of structural similarity via `(A>1)#(B>1)` vs. `(A#B)>2` (Fig. 1, Sec. 4). | Schema/gap/materialization preservation relies on compiler checks (Sec. 2.2); concrete counterexample values in [`examples.md#counterexample-r1`](examples.md#counterexample-r1). |
+| **Property of the construction (no separate proof)** | Equal canonical keys imply value equivalence (sound, [deliberately incomplete](vocabulary.md#sound-incomplete)); origin and tail follow from the plan, independent of data, cardinality estimates and submission order (Secs. 1, 2.2, 9, 10). | Missed sharing opportunities are not quantified. |
+| **Independent event-driven oracle (implementation check, not C++ proof)** | Exact origin and tail at every observed node of 10,010 plans x 2 seeds across all nine generated operator kinds (K24e), plus record windows separately (K24f). | Retrospective confirmation at the repaired revision (Sec. 5); does not verify arbitrary C++ paths outside the tested matrix. |
+| **Preregistered experiments (frozen thresholds & scripted verdict)** | At `Q = 8`: 3/3 families pass (required >= 2) with 50.0-58.3% byte reduction vs. ablation, 84.4-87.5% vs. natural Flink, all 95% CI upper bounds <= 1.05, and 21/21 `clean` correctness gates (Sec. 8). In Sec. 7: 0/13 cells pass the 10% speedup rule (780 runs). | Work counter (87.5% vs. Flink; 2x/5x/4x vs. ablation) was pre-specified without a verdict threshold. |
+| **Design lesson (Sec. 11)** | Optimizer evaluation should measure materialization traffic or executed work directly instead of inferring benefit from plan size, and algebraic sharing should target those costs. | Neither metric predicts slot compute time (50.0% byte reduction gives 0.917 and 0.980). |
+
+## Context, comparison material and what the paper does not claim
+
+**Supporting / comparison material (not claimed as contributions):**
+- **Natural and manual Apache Flink plans (Sec. 8):** plan-side reference only (substrate and byte counts); no RetractorDB vs. JVM timing comparison. Against natural Flink the metric is nearly binary (`1 - 1/Q`). The manual Flink plan reproduces the dumped `ALGSTRUCT` plan and serves only as a ceiling, not a blind test.
+- **Threshold-free controls and post hoc observations (Sec. 8, "Scope of the result"):** `Q = 1, 2` trend controls (R1 raises median slot time by 30-63%), one post hoc `F9-R1` check at `Q = 1` (means 133.4 vs. 133.3 µs, p99 207.5 vs. 251.8 µs: R1 moves work between slots without changing total work), and identical-plan controls at `Q = 8` (`1.004` in F9-R2, `0.986` in F9-R1 -> R1's timing effect is unresolved). For a retrospective application of the 10% rule (artifact only), see [`examples.md#retrospective-comparison`](examples.md#retrospective-comparison).
+- **Secondary metrics (Sec. 7) and failed cost model (Sec. 10):** [p99, p999](vocabulary.md#p99), [queue-emission latency](vocabulary.md#queue-emission-latency), and the failed linear cost model (258.3% held-out error) explain why no compile-time predictor exists; none supersedes primary verdicts.
+- **Specification study (Sec. 2.3) and ECG example (Sec. 3):** context and real-data illustration; no user study, not part of any campaign.
+- **Related work (Sec. 9):** the **"three differences"** block is central (it concedes automatic sharing to Noria/ISQM and performance-preservation bounds to GroupShare/FunShare, and narrows novelty to: (i) substrate unit with rate/origin/tail, (ii) compiler-derived identity in one program without estimates or submission-order dependence, (iii) exact `Val` + non-increasing `Lat` derived from the plan). Prior work not claimed as new: Beatty/Fraenkel interleave, R1/R2 pass categories (Hirzel), synchronous determinism, SDF/CSDF/Lucy-n static rate analysis.
+
+**What the paper explicitly does NOT claim:**
+- That sharing always pays off (profitability is tested only at `Q = 8`; at `Q = 1, 2` R1 increases median slot time).
+- Any runtime speed comparison with Apache Flink or assessment of Flink's sharing capabilities.
+- How often equivalent forms occur in user code (0 sharing occurs in the 27 shipped RetractorDB examples).
+- Completeness of the guard (it is deliberately incomplete; ISQM with SMT matches more at the cost of a solver and arrival-order dependence).
+- That materialization bytes or work counts predict slot compute time.
+- Hard real-time guarantees or a rate ceiling (reported maxima are empirical on a single-threaded runtime).
+- That the ECG pipeline is a clinical QRS detector.
+
+## Key terms
+
+For a quick **symbol-to-RQL-to-artifact cheat-sheet** and full definitions, open [`vocabulary.md`](vocabulary.md):
+- stream and time: [slot](vocabulary.md#slot), [rational interval](vocabulary.md#rational-number), [logical origin `O`](vocabulary.md#logical-origin), [startup tail `W`](vocabulary.md#startup-tail);
+- operators: [interleave `#`](vocabulary.md#interleave), [de-interleave `&`, `%`](vocabulary.md#de-interleave), [shift `>`](vocabulary.md#shift), [stream sum `+`](vocabulary.md#stream-sum), [AGSE `@`](vocabulary.md#agse), [record window `MIN(e : N)`](vocabulary.md#record-window);
+- interleave tail: [phase form](vocabulary.md#phase-form), [closed form](vocabulary.md#closed-form) (plus [non-locality](vocabulary.md#non-locality), a term of the artifact);
+- equivalence: [`Val` and `Lat`](vocabulary.md#observation), [value equivalence](vocabulary.md#value-equivalence), [admissible transformation](vocabulary.md#admissible-transformation), [preorder](vocabulary.md#preorder);
+- compiler: [substrate](vocabulary.md#substrate), [materialization](vocabulary.md#materialization), [R1](vocabulary.md#r1), [R2](vocabulary.md#r2), [canonical key](vocabulary.md#canonical-key), [guard](vocabulary.md#guard), [profiles](vocabulary.md#profiles);
+- experiment: [minimal ablation](vocabulary.md#ablation), [decisive class `Q = 8`](vocabulary.md#q), [logical materialization-write byte](vocabulary.md#logical-byte), [work counter](vocabulary.md#work-counter), [preregistration](vocabulary.md#preregistration), [confidence interval](vocabulary.md#confidence-interval).
 
 <a id="moved-out-of-the-paper"></a>
 ## Examples and supporting evidence
@@ -164,5 +128,5 @@ The claims of the paper have different strengths. Below they are grouped by the 
 | 2-3 | [Specification counts](examples.md#sections-2-and-3-programs-and-specification-counts) and [ECG feature extraction](examples.md#example-ecg) |
 | 4-5 | [Matched shifts and counterexample](examples.md#example-r1), [proofs and oracle checks](examples.md#sections-4-and-5-proofs-and-oracle-checks), and [interleave tail measurements](examples.md#interleave-phase-evidence) |
 | 6-7 | [Measurement protocols, machine state and the plan-size study](examples.md#sections-6-and-7-protocols-measurements-and-the-plan-size-result) |
-| 8 | [F9-X program](examples.md#section-8-sharing-programs-checks-and-results), [Flink pilot](examples.md#flink-pilot), [rate calibration](examples.md#measurement-rate-calibration), [correctness checks](examples.md#sharing-gates) and [Table 3 worked calculation](examples.md#sharing-counts) |
+| 8 | [F9-X program and four-profile breakdown](examples.md#section-8-sharing-programs-checks-and-results), [Flink pilot](examples.md#flink-pilot), [rate calibration](examples.md#measurement-rate-calibration), [correctness checks](examples.md#sharing-gates) and [Table 3 worked calculation](examples.md#sharing-counts) |
 | 9-10 | [Literature search, shipped examples and reproduction](examples.md#sections-9-and-10-literature-and-reproduction) |
