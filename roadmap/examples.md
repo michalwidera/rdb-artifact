@@ -360,6 +360,8 @@ For a concrete consequence of the phase term in equation (10), set both input ta
 | 6, core assignment, kernel and machine state | The K6c W2 study records the worker configuration before and after the study, periodic load and temperature readings, and one timing row per run. In K26v3 the worker record gives `isolcpus=3 nohz_full=3 rcu_nocbs=3` and governor `performance`. For one run's temperature before and after execution, open `F9-R2/raw/block-01/q-1/order-4_DEFAULT/summary.tsv` in the archive below (38.946 °C and 39.920 °C). [Core assignment and sampling requirements][requirements] · [W2 before][state-before] · [W2 after][state-after] · [W2 samples][w2-samples] · [W2 runs][w2-runs] · [K26v3 worker][worker] · [F9-R2 raw archive][p8-archive] |
 | 6, artifact only (not in the paper): 360 Hz timing anchor | In R618 K18c the median slot compute time was 851.6 µs and the maximum used 44.1% of the slot. [Timing measurement][anchor360] |
 | 7, Table 2 and the cost model cited in §10 | The closest cell was `W9_Q08`: its median time ratio of 0.913 missed the 0.90 cutoff. The separate cost model was fitted on W2, W3, W5 and W7. Its mean absolute relative error on W4 and W9 was 258.3%. [13 cells of Table 2][k6-summary] · [Individual W9 runs][w9-runs] · [Held-out predictions and errors][cost] |
+| 7, artifact only: which pass causes the slowdowns | The per-profile medians attribute the `W3_d3` regression to R1, not R2: 589.58 µs with the structural passes only (`STRUCT`), 642.46 µs with R1 added (`STRUCT_R1`) and 650.58 µs with all passes (`ALGSTRUCT`). `W2_Q01`, `W2_Q08` and `W3_d1` follow the same pattern (125.24 -> 132.07 -> 133.21, 606.25 -> 635.22 -> 642.99 and 602.33 -> 630.16 -> 636.34 µs). In these cells R1 has no second form to share with; the pattern is consistent with the effect Section 8 reports at `Q = 1, 2`, where R1 moves substrate writes onto the denser interleave slots. The compile-time ratio 1.894 of `W4_Q32` is 9.74 ms -> 18.45 ms per compilation. [Per-profile attribution and compile times][k6-summary] |
+| 7, artifact only: the 13 cells on one engine revision | R593 repeated all 13 cells on engine `dfcc42d2`, see [the replication](#replication-r593) below. |
 
 ### Section 8. Sharing programs, checks and results
 
@@ -419,6 +421,18 @@ Only when R1 first brings both shift forms to `(A#B)>3` and `(C#D)>3` (dropping 
 
 **Counts behind Table 3 and Figure 3.** Read `substrate_bytes / public_appends` for the write volume per public record. For F9-R2 at `Q=8`, `DEFAULT` writes 26,991 bytes and `NO_R2_CANON` writes 53,982 for the same 23,992 public appends. This gives 1.125 and 2.25 bytes per record, a 50% reduction. The costly-evaluation counts in those rows are 2,999 and 5,998. The same table lists substrate and work counts at every tested `Q`. Against the minimal ablation at eight monitors, work falls by factors of 2, 5 and 4 for F9-R2, F9-R1 and F9-X. [Counts by family, profile and Q][mechanism] · [Per-block timings][timing] · [Ratios, confidence intervals and verdict][summary]
 
+<a id="time-ratios-by-q"></a>
+
+**Time ratios at every `Q` (artifact only).** The verdict decides at `Q = 8` alone; `Q = 1, 2, 4` are trend controls and `Q = 16, 32` measure scaling. The table applies the frozen estimator of `verdict.py` (`paired_bootstrap_ratio`: ratio of block medians, `DEFAULT` over the family's minimal ablation, 20 blocks, 10,000 replications, the frozen seed) to the per-block timings of every `Q`. At `Q = 8` it reproduces Table 3; the other columns are not part of the frozen verdict.
+
+| Family | `Q=1` | `Q=2` | `Q=4` | `Q=8` | `Q=16` | `Q=32` |
+|---|---|---|---|---|---|---|
+| F9-R2 | 0.997 [0.990, 1.002] | 0.994 [0.985, 0.999] | 0.862 [0.858, 0.867] | 0.917 [0.915, 0.927] | 0.956 [0.945, 0.994] | 0.975 [0.959, 0.991] |
+| F9-R1 | 1.630 [1.623, 1.637] | 1.299 [1.285, 1.301] | 0.990 [0.986, 0.993] | 0.980 [0.950, 0.993] | 0.980 [0.940, 0.990] | 0.985 [0.940, 0.991] |
+| F9-X | 1.477 [1.473, 1.480] | 1.296 [1.292, 1.298] | 0.759 [0.744, 0.760] | 0.740 [0.721, 0.744] | 0.798 [0.793, 0.825] | 0.890 [0.856, 0.896] |
+
+`Q = 8` is not the best point in every family: F9-R2 has its lowest ratio at `Q = 4`, and F9-X is lowest at `Q = 8` by 0.019. From `Q = 4` on every upper bound lies below 1. The shrinking gain at `Q = 16, 32` is consistent with the construction of the families: the number of textual forms stays fixed (two in F9-R2 and F9-R1, four in F9-X), so sharing removes a fixed number of substrates while every monitor keeps its own public stream. F9-R1 stays within about 2% of 1 from `Q = 4` on, the band of the identical-plan controls. [Per-block timings][timing] · [Estimator][k26-verdict]
+
 <a id="flink-pilot"></a>
 
 **Flink pilot and rebuild.** The first three `m1` values are 1062, 741 and 435 in both the natural and manually shared plans. Their slot numbers start at 0 and 3 respectively. The pilot checks values against an independent oracle and checks slot continuity within each output. A mutant that retains the last value of each of the four sources fails the value comparison. The freeze check rebuilds and runs both ports, then verifies the regenerated evidence against the manifest. [Natural output][natural] · [Manual output][manual] · [16 stream checks][pilot-checks] · [Mutant and oracle][pilot-code] · [Rebuild check][freeze] · [Frozen checksums][hashes]
@@ -426,6 +440,14 @@ Only when R1 first brings both shift forms to `(A#B)>3` and `(C#D)>3` (dropping 
 <a id="retrospective-comparison"></a>
 
 For the retrospective application of the 10% rule, Table 3 gives the time ratios and intervals at `Q=8`. Applying that earlier rule would classify F9-X as improved and F9-R2 and F9-R1 as neutral. The preregistered sharing decision instead uses the 1.05 upper bound on the time ratio. [Sharing decision and intervals][summary]
+
+<a id="replication-r593"></a>
+
+**Replication on a later engine revision (artifact only, not in the paper).** The control replication R593 repeated the decisive class of the sharing campaign and the whole plan-size study on engine `dfcc42d2`. Each part has its confirmation criteria written into its README before the measurement, with the rule that an unconfirmed result goes to the author with its numbers instead of being repaired or rerun. It does not replace the numbers of the paper, which stay results of their own revisions.
+
+- *Sharing at `Q = 8`* (240 runs, the same block randomization and frozen rate, without Flink): 3/3 families confirmed, with reductions equal to the prediction (1/2, 1/2, 7/12) and prices 0.9212 [0.9176, 0.9245] (F9-R2), 0.9921 [0.9897, 0.9945] (F9-R1) and 0.7510 [0.7303, 0.7526] (F9-X), against 0.917, 0.980 and 0.740 in Table 3. The reduction against Flink and `oracle_values` were not repeated. [R593 sharing result][r593-h9]
+- *Plan-size study* (all 13 cells, 780 runs, the K6c classification rule unchanged): the same classes A = 0, B = 12, C = 1, the regression again in `W3_d3` (1.113 [1.110, 1.115]; Table 2: 1.103), `W9_Q08` 0.906 [0.900, 0.910], and both identical-plan controls including 1 (`W5_Q32` 0.999, `W7_Q32` 0.998). The largest change is `W8_Q08`, 0.990 -> 1.078, still class B. Absolute times were about 34% lower than in K6c. [R593 plan-size result][r593-k6c]
+- *Caveat reported with the result:* the frozen K6c analyzer flags the run `CAMPAIGN INVALID`, because in the seven cells with R1 the artifact checksums split by R1. A host check shows equal descriptors and equal values on the common prefix, with no nulls or gaps; the R1 outputs are two records longer because the current R1 also shortens the tail, which Definition 4.2 admits (`Val` equal, `Lat` not longer). The flag stays in the frozen summary. [Observation check][r593-obs]
 
 ### Sections 9 and 10. Literature and reproduction
 
@@ -467,6 +489,9 @@ For the retrospective application of the 10% rule, Table 3 gives the time ratios
 [w2-runs]: https://anonymous.4open.science/r/retractordb-experiment/results_20260730_K6c/ablation/study_01_W2/runs.csv
 [worker]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/ANEKS-3_worker_srodowisko.tsv
 [anchor360]: https://anonymous.4open.science/r/retractordb-experiment/results_20261111_R618_K18c/README.md
+[r593-h9]: https://anonymous.4open.science/r/retractordb-experiment/results_20261103_R593_H9/R593_H9.md
+[r593-k6c]: https://anonymous.4open.science/r/retractordb-experiment/results_20261103_R593_K6c/README.md
+[r593-obs]: https://anonymous.4open.science/r/retractordb-experiment/results_20261103_R593_K6c/results/check_obs_r1.md
 [k6-summary]: https://anonymous.4open.science/r/retractordb-experiment/results_20260730_K6c/results/summary.md
 [w9-runs]: https://anonymous.4open.science/r/retractordb-experiment/results_20260730_K6c/ablation/study_07_W9/runs.csv
 [cost]: https://anonymous.4open.science/r/retractordb-experiment/results_20260730_K6c/results/cost_model.md
