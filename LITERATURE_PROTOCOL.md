@@ -620,6 +620,19 @@ These limits concern the positioning of the paper, not its results.
 
 The leads raised by the first pass (FlowLog, DBSP/Feldera, AStream/AJoin, SPES and EQUITAS, the Buck dissertation) were all assessed in the extension; only the Buck dissertation remained open.
 
+### 9.5. Read after the coverage end date (2026-12-10)
+
+An internal review of the paper asked why the window-aggregate sharing line names neither Cutty nor Scotty, the best-known slicing techniques in this community. Neither had been in the corpus. Both were obtained and assessed on 2026-12-10, after the coverage end date, so they are an addition to the review, not a result of its routes. The search routes, the counts of sections 4-5 and the 21 entries of 7.2 are left as recorded.
+
+| Work | Unit of sharing (A1) | Who fixes identity, and when (A2) | Outcome | Basis |
+|---|---|---|---|---|
+| Carbone, Traub, Katsifodimos, Haridi, Markl, *Cutty: Aggregate Sharing for User-Defined Windows*, CIKM 2016 | slices (partial aggregates) among the windows of one aggregator; the user-defined windows of one aggregator share one aggregation function | runtime, inside one window operator, from window begins marked per record | the same unit as B6 and µWheel (7.2, entry 14); no materialized stream, no plan normalization | A+ |
+| Traub, Grulich, Rodríguez Cuéllar, Breß, Katsifodimos, Rabl, Markl, *Scotty: General and Efficient Open-Source Window Aggregation for Stream Processing Systems*, ACM TODS 46(1), 2021; integrates *Scotty*, ICDE 2018, and *Efficient Window Aggregation with General Stream Slicing*, EDBT 2019 | slices (partial aggregates) among the windows added to one window operator, generalized to session windows, count-based measures, holistic aggregates and out-of-order streams | runtime, inside one operator; a window added later is not stored when an existing window already covers all its edges, and an earlier one is dropped when the new window covers its edges - structural containment in the order of addition | the same unit as B6; its query fusion is containment, not the equality of rate, origin and tail | A+ |
+
+Neither work answers (A1) or (A2) as the paper does, so neither is a gating work. The paper cites Cutty and the TODS version of Scotty in the sentence on window-aggregate sharing in Related Work; that sentence states the unit difference (slices or partial aggregates within one window operator, not materialized streams). Bibliographic data were taken from Crossref, not from the PDFs: the TODS manuscript carries template placeholders in its footer.
+
+One lead raised by Cutty's related work was not assessed: Weave Share and TriWeave (Guirguis, Sharaf, Chrysanthis, Labrinidis, CIKM 2011 and ICDE 2012), heuristic grouping of multiple aggregate continuous queries driven by runtime metrics.
+
 ## 10. Exploratory search for related systems
 
 Separately from the corpus, an exploratory search for systems resembling RetractorDB was run before the first pass, in a conversation with a general-purpose language model. It is **not** part of the corpus: it pointed where to look and supplied no claims. Every item from it entered the paper only after its primary source was read.
