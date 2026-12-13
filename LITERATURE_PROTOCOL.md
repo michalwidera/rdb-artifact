@@ -633,6 +633,30 @@ Both were read in full. Neither work answers (A1) or (A2) as the paper does, so 
 
 Leads raised by both works were not assessed: Weave Share and TriWeave (Guirguis, Sharaf, Chrysanthis, Labrinidis, CIKM 2011 and ICDE 2012), heuristic grouping of multiple aggregate continuous queries driven by runtime metrics, cited by Cutty and Scotty, and F1 (Shein, Chrysanthis, Labrinidis, CIKM 2015), cited by Scotty in the same group.
 
+### 9.6. Read after the coverage end date (2026-12-13) - retiming of synchronous dataflow graphs
+
+An internal review of the paper (2026-12-12, retractordb #678, item P1.3) pointed out that retiming of synchronous dataflow (SDF) graphs is a close counterpart of the rule R1 and that neither Related Work nor this protocol names it. The term *retiming* occurs in no query of sections 4 and 5, and no route reached a retiming work. Three works were checked on 2026-12-13, after the coverage end date, so, as in 9.5, they are an addition to the review, not a result of its routes. The search routes, the counts of sections 4-5 and the 21 entries of 7.2 are left as recorded.
+
+The basis **R**, used only in this subsection, means the bibliographic record alone.
+
+| Work | Basis | What was read |
+|---|---|---|
+| C. E. Leiserson, J. B. Saxe, *Retiming Synchronous Circuitry*, Algorithmica 6 (1991), 5-35, doi:10.1007/BF01759032 | A | abstract, introduction, the formal definition of a retiming (equation 2, Lemma 1) |
+| T. W. O'Neil, E. H.-M. Sha, *Retiming Synchronous Data-Flow Graphs to Reduce Execution Time*, IEEE Transactions on Signal Processing 49(10) (2001), 2397-2407, doi:10.1109/78.950794 | R | the bibliographic record; the full text is behind IEEE subscription access and was not obtained. The third work cites it as a source of SDF retiming |
+| X.-Y. Zhu, *Efficient Retiming of Unfolded Synchronous Dataflow Graphs*, 24th International Conference on Engineering of Complex Computer Systems (ICECCS 2019), doi:10.1109/ICECCS.2019.00022 | A | abstract, introduction, section II with Definition 1 |
+
+**What retiming is in the works read.** Leiserson and Saxe define a retiming of a circuit as an integer lag r(v) of every vertex. An edge e from u to v then carries w_r(e) = w(e) + r(v) - r(u) registers (their equation 2): registers are added at some points and removed from others so that the functional behavior of the circuit as a whole is preserved, and the aim is a shorter clock period or fewer registers. Zhu states retiming for SDF graphs (Definition 1): with the production rate p(e), the consumption rate c(e) and d(e) initial tokens on an edge, a retiming r gives d(e') = d(e) + p(e)r(u) - c(e)r(v). Retiming an actor once means firing it once, which moves tokens from its incoming to its outgoing edges according to the rates, and the functionality of the graph stays unchanged. The aim is a shorter iteration period, that is a higher throughput.
+
+**Where R1 stands.** The arithmetic is close: the condition of R1, `i·Δa = k·Δb`, matches the shifts to the input intervals the way SDF retiming matches token moves to production and consumption rates. Three differences remain.
+
+1. *What moves.* Retiming moves delays, that is initial tokens or registers that hold initial values, across an actor. The RQL shift `>` inserts no initial record; it reindexes a stream. `(A>2)#(B>1)` and `(A#B)>3` select the same input records at every retained index ([`roadmap/examples.md`](roadmap/examples.md)).
+2. *What is proved.* For retiming, the works read state that the functional behavior is preserved. For R1 the paper proves, and the Lean model checks, that the rewrite preserves the interval, the logical origin and the input record selected at each retained index (`shift_matching_values`, `causal_shift_matching`; [`roadmap/lean.md`](roadmap/lean.md)) and that it does not lengthen the startup tail (`causal_shift_matching_declared`; [`MANIFEST.md`](MANIFEST.md) section 3).
+3. *What it is for.* Retiming shortens the clock or iteration period of one graph. R1 normalizes a query plan before sharing: it brings textually different forms of one computation to one structure, so that R2 and the sharing key can merge them (H9), and it shortens the startup tail (H10).
+
+**Bearing on Q3 (2.1).** SDF retiming is the closest earlier form of the arithmetic of R1 found so far: a quantity is moved across an actor in proportion to the rates on its edges. In the parts read it is not the rule Q3 asks about: it moves delays to shorten the period of one graph, while R1 rewrites the reindexing shift operators of a query plan so that equal computations become one structure before sharing. The check therefore does not change the recorded answer of Q3 or any assessment of section 7, but the paper has to name the retiming analogue next to R1. The parts read support no negative statement about the whole of either work, which would need basis **A+** (3.4); for O'Neil and Sha there is only the record.
+
+**What follows for the paper.** Stage 4 of retractordb #678 adds a comparison of R1 with SDF retiming to Related Work. A work cited there is first read in full (**L**), as 3.4 records for every work the paper cites; O'Neil and Sha cannot be cited before its full text is obtained.
+
 ## 10. Exploratory search for related systems
 
 Separately from the corpus, an exploratory search for systems resembling RetractorDB was run before the first pass, in a conversation with a general-purpose language model. It is **not** part of the corpus: it pointed where to look and supplied no claims. Every item from it entered the paper only after its primary source was read.

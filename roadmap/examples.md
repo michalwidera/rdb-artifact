@@ -390,12 +390,14 @@ To inspect the compiled plan, save the listing as `f9x.rql` in an empty director
 
 **How R1 and R2 compose on `F9_X_Q8` (without running the binary).** Across the four compiler profiles (`matrix/mechanism.tsv` and the frozen plan dumps), neither pass alone collapses the four textual forms into a single shared `Sqrt` computation:
 
-| Profile (paper name) | Active passes | Interleave & shift substrates | `STREAM_SELECT` substrates | Total substrates | Output tails (`m1..m8`) | `Sqrt` evals (`Q=8`) |
-|---|---|---:|---:|---:|---|---:|
-| `NO_R1_NO_R2` (minimal ablation) | none (structural only) | 10 (2 `#`, 2 `>3`; 4 input `>`, 2 shifted `#`) | 4 (one per form) | 14 | `tail=2` (`m1,2,5,6`), `0` (`m3,4,7,8`) | 17,980 |
-| `NO_R1_FACTOR` | R2 only | 10 (both shift styles stay separate) | 2 (sum orders merged per style) | 12 | `tail=2` (`m1,2,5,6`), `0` (`m3,4,7,8`) | 8,990 |
-| `NO_R2_CANON` | R1 only | 4 (2 shared `#` + 2 `>3`) | 2 (sum operand order `(A#B)>3 + (C#D)>3` vs. `(C#D)>3 + (A#B)>3`) | 6 | all `0` | 8,992 |
-| `DEFAULT` (`ALGSTRUCT`) | R1 + R2 | 4 (2 shared `#` + 2 `>3`) | 1 (feeds all 8 monitors) | 5 | all `0` | 4,496 |
+| Profile (paper name) | Active passes | Interleave & shift substrates | `STREAM_SELECT` substrates | Total substrates | Output tails (`m1..m8`) | `Sqrt` evals (`Q=8`) | B / public record (`Q=8`) | Median compute per slot [µs] (`Q=8`) |
+|---|---|---:|---:|---:|---|---:|---:|---:|
+| `NO_R1_NO_R2` (minimal ablation) | none (structural only) | 10 (2 `#`, 2 `>3`; 4 input `>`, 2 shifted `#`) | 4 (one per form) | 14 | `tail=2` (`m1,2,5,6`), `0` (`m3,4,7,8`) | 17,980 | 13.50 | 1442 |
+| `NO_R1_FACTOR` | R2 only | 10 (both shift styles stay separate) | 2 (sum orders merged per style) | 12 | `tail=2` (`m1,2,5,6`), `0` (`m3,4,7,8`) | 8,990 | 11.25 | 1286 |
+| `NO_R2_CANON` | R1 only | 4 (2 shared `#` + 2 `>3`) | 2 (sum operand order `(A#B)>3 + (C#D)>3` vs. `(C#D)>3 + (A#B)>3`) | 6 | all `0` | 8,992 | 6.75 | 1122 |
+| `DEFAULT` (`ALGSTRUCT`) | R1 + R2 | 4 (2 shared `#` + 2 `>3`) | 1 (feeds all 8 monitors) | 5 | all `0` | 4,496 | 5.63 | 1067 |
+
+The last two columns are a post hoc description added on 2026-12-13 (retractordb #678, P1.1), not part of the pre-registered verdict. `B / public record` is `substrate_bytes / public_appends` of the RDB rows of `matrix/mechanism.tsv` at `Q=8` (natural Flink 36.00, manually shared Flink 5.625). The median compute per slot is the median over the 20 blocks of `compute_median_ns` in `matrix/timing.tsv` at `Q=8`, measured on the pi400 at the rate factor 4. A median of block medians is not the median of all slots.
 
 Only when R1 first brings both shift forms to `(A#B)>3` and `(C#D)>3` (dropping six substrates and shortening `m1, m2, m5, m6` from `tail=2` to `tail=0`) can R2 canonicalize the sum order and merge all four forms into one `STREAM_SELECT` substrate (14 -> 5 substrates, 4x fewer `Sqrt` evaluations than ablation and 87.5% fewer than natural Flink's 36,000).
 
