@@ -197,6 +197,33 @@ How it differs from the analytic path:
 
 `REMEASURE.tsv` is generated like `INPUTS.tsv`: `bin/make_inputs.sh --remeasure` traces this run on pinned clones, and accepts the new list only after `bin/review.sh --remeasure` has passed on a simulated mirror with a `PATH` that has no git, no compiler and no cmake.
 
+### Single slot overruns in the K26v3 matrix (post hoc)
+
+The verdict of H9 judges the real-time regime of the K26v3 matrix by the stop criterion of `verdict.py` (STOP-8: a lost record, or a p99 compute time above 80% of the shortest slot), and that criterion holds in every run. Single slots are a different quantity. `WERDYKT.md` of K26v3 stated that the matrix had none above its slot, and the internal review of 2026-12-12 found 184 (retractordb #678, P0.2). The check reads the raw probes of the matrix on a pinned clone of `rdb-experiment` (`bin/checkout.sh`):
+
+```bash
+python3 -I bin/check_k26v3_slots.py ./artifact-workspace/rdb-experiment --rows over_longest_slot.tsv
+```
+
+It first verifies the three archives `artifacts/K26v3/k26v3_archives/K26v3-P8-F9-*.tar.gz` against `results_20260814_K26v3/K26v3-P8_raw.index.tsv` (SHA-256, size, entries, cells), then recomputes the median and the p99 of each of the 1440 probes with the rules of `reduce_results.py` and requires them equal to `matrix/timing.tsv`, and requires the shortest slot of the scale `4_1` in `calib/slots.tsv` to equal `slot_ns` of `timing.tsv`, which confirms the rate factor 4. Any difference stops it with exit status 1. Then it counts the slots whose compute time is above the longest slot of the family: 26.666667 ms for F9-R1 and F9-X, 40 ms for F9-R2. Such a slot certainly overran, so the count is a lower bound; the count above the shortest slot is the upper bound. The probe does not record the length of each slot, so the exact number is not determined. Expected result, in about 10 seconds:
+
+```text
+COUNT archives_verified=3
+COUNT runs=1440 timing_rows_matched=1440/1440
+COUNT slot_rows=7198560
+COUNT lost_records_total=0
+COUNT worst_p99_share=34.545% at F9-R1 NO_R1_FACTOR Q=32 block=20
+COUNT over_longest_slot=184 runs=173
+COUNT over_longest_slot_q8=25 runs=24
+COUNT over_longest_slot_by_family F9-R1=72 F9-R2=34 F9-X=78
+COUNT over_longest_slot_by_profile DEFAULT=41 NO_R1_FACTOR=58 NO_R1_NO_R2=42 NO_R2_CANON=43
+COUNT over_longest_slot_by_q 1=24 2=15 4=37 8=25 16=24 32=59
+COUNT over_longest_slot_max_ns=987103484 at F9-R1 NO_R1_FACTOR Q=32 block=20 iter=2752
+COUNT over_shortest_slot=264 runs=241
+```
+
+The 184 overruns are 0.00256% of the slots and are spread evenly over the four profiles; their cause was not determined. `--rows` lists them with the wake lag of the next slot. The check is not a group of `bin/review.sh`: it needs the three archives, about 96 MB, which the mirror path does not fetch, and its result is descriptive and does not enter the verdict.
+
 ### The `fig:qrs` window
 
 The recipe `xqry -s qrs_out -p 400,400` fixes the window's **size** (400 samples)
