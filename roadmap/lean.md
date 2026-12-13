@@ -2,7 +2,7 @@
 
 A supplement to the [roadmap of the paper](readme.md). It records what [Lean 4 with Mathlib](vocabulary.md#lean) checks in Theorem 4.3, in its transfer to public outputs and in the rules of Table 1, what is an assumption or definition of the model, and what stays outside the model. Section, theorem, equation and table numbers follow the compiled PDF of the paper. Terms are explained in the [vocabulary](vocabulary.md).
 
-**Revision.** This file describes the engine pin `0a465708` of this package ([`MANIFEST.md`](../MANIFEST.md) §1). Proof mode ([`REPRODUCE.md`](../REPRODUCE.md) §6) checks every theorem named below. The complete per-theorem inventory (242 theorems, 126 engine-tested, 0 uncovered) is in the *Formal proofs* section of [`MAP.md`](../MAP.md).
+**Revision.** This file describes the engine pin `806a2cce` of this package ([`MANIFEST.md`](../MANIFEST.md) §1). Proof mode ([`REPRODUCE.md`](../REPRODUCE.md) §6) checks every theorem named below. The complete per-theorem inventory (242 theorems, 126 engine-tested, 0 uncovered) is in the *Formal proofs* section of [`MAP.md`](../MAP.md).
 
 <a id="machine-status-thm-4-3"></a>
 ## Machine status of Theorem 4.3
@@ -54,4 +54,4 @@ In the paper, Section 5 names the interleave tail checks explicitly and Section 
 <a id="paper-scope-sentence"></a>
 ## Scope alignment with Section 10 of the paper
 
-Section 10 ("Scope of the machine evidence") of the paper matches the engine pin `0a465708` of this package: Lean covers `Θ` and `~Θ` over every input the compiler accepts, and the compiler's interval rule for their output is confirmed by `ProofOracle.dehash_interval_inverse`, not by a formal proof.
+Section 10 ("Scope of the machine evidence") of the paper matches the engine pin `806a2cce` of this package: Lean covers `Θ` and `~Θ` over every input the compiler accepts, and the compiler's interval rule for their output is confirmed by `ProofOracle.dehash_interval_inverse`, not by a formal proof.

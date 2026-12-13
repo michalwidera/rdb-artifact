@@ -180,7 +180,7 @@ What is measured, group by group (`bin/reproduce_remeasure.sh`):
 | Group | Quantity | Compared with |
 |---|---|---|
 | `bundles` | the four bundles of this architecture | SHA-256 of `MANIFEST.md` §7, engine pin in every binary, `--build-info` equal to the profile row |
-| `plans` | 84 plan dumps of the H9 corpus and 4 rejected controls (`validate_corpus.py`) | `corpus_validation/` of R593 H9, byte for byte; the logs without their `COMPILE_NS` line and temporary directory |
+| `plans` | 84 plan dumps of the H9 corpus and 4 rejected controls (`validate_corpus.py`) | `corpus_validation/` of R593 H9, byte for byte; the logs without their `COMPILE_NS` line and temporary directory, and with one known change of the R2 counter in `DEFAULT/F9_X_controls.stderr` (`MANIFEST.md` §2.1) |
 | `p6` | 4 profiles x 21 plans on the main data (`run_main_rdb.sh`, unchanged): LOGICAL write bytes per public record, the WORK counter, the public artifacts | the stored tree `artifacts/R593/r593_gates_rdb.tar.gz` (pi400), 4604 files byte for byte |
 | `gates` | `corpus_validity`, `oracle_mutants`, `public_identity`, `near_miss_controls`, `no_materialization`, three families; reduction at Q=8 | clean; reduction within the predeclared tolerance (1/2, 1/2, 7/12 +- 0.005) |
 | `mechanism` | substrates, R1/R2 and counters of the Q grid, 72 RDB rows | RDB rows of `results_20260814_K26v3/matrix/mechanism.tsv`; its Flink rows are taken from that record and not measured again |

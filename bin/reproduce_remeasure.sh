@@ -23,7 +23,9 @@
 #              every binary reports the pinned revision; xretractor
 #              --build-info equals its profile row of profiles.tsv
 #   plans      84 plan dumps and 4 rejected controls of the H9 corpus
-#              (validate_corpus.py), identical to the stored evidence
+#              (validate_corpus.py), identical to the stored evidence; one
+#              line of one compile log, the R2 counter of F9_X_controls in
+#              DEFAULT, may change as MANIFEST.md section 2.1 states
 #   p6         the H9 runs on the main data, 4 profiles x 21 plans
 #              (run_main_rdb.sh, unchanged): every file identical to the stored
 #              tree (LOGICAL write bytes per public record, WORK counter, public
@@ -228,7 +230,25 @@ timing = re.compile(r"^COMPILE_NS .*\n", re.M)
 workdir = re.compile(r"\S*/k26-compile-[^/\s]+/")
 def norm(text):
     return workdir.sub("<work>/", timing.sub("", text))
-dumps = same = logs = same_logs = 0
+# The one known difference against the stored evidence (retractordb #678,
+# MANIFEST.md section 2.1). The R2 counter of REWRITE_APPLIED counts the
+# STREAM_ADD nodes whose sharing key needed a child swap, so its value depends
+# on the order of the key; 806a2cce replaced the text key by a structural one.
+# The swap happens in the key only: plans and sharing groups do not change, and
+# every plan dump must still be byte-identical. Exactly this line of this log
+# may change, exactly this way; any other difference, in this log too, fails.
+KNOWN = {Path("plans/DEFAULT/F9_X_controls.stderr"):
+         ("REWRITE_APPLIED r1=1 r2=1 r3=0", "REWRITE_APPLIED r1=1 r2=2 r3=0")}
+def known_change(rel, old, now):
+    if rel not in KNOWN:
+        return False
+    before, after = KNOWN[rel]
+    lines = old.split("\n")
+    if lines.count(before) != 1:
+        return False
+    lines[lines.index(before)] = after
+    return "\n".join(lines) == now
+dumps = same = logs = same_logs = known = 0
 problems = []
 for path in sorted((stored / "plans").rglob("*")):
     if not path.is_file():
@@ -240,8 +260,13 @@ for path in sorted((stored / "plans").rglob("*")):
         continue
     if path.suffix == ".stderr":
         logs += 1
-        same_logs += norm(path.read_text()) == norm(mine.read_text())
-        if norm(path.read_text()) != norm(mine.read_text()):
+        old, now = norm(path.read_text()), norm(mine.read_text())
+        if old == now:
+            same_logs += 1
+        elif known_change(rel, old, now):
+            known += 1
+            print(f"     {rel}: known change '{KNOWN[rel][0]}' -> '{KNOWN[rel][1]}', rest identical")
+        else:
             problems.append(f"{rel}: differs (compile timing and work directory aside)")
     else:
         dumps += 1
@@ -254,11 +279,13 @@ problems += [f"{p}: not in the stored evidence" for p in extra]
 cut = lambda f: [l.split("\t")[:4] for l in f.read_text().splitlines()]
 if cut(stored / "corpus-validation.tsv") != cut(new / "corpus-validation.tsv"):
     problems.append("corpus-validation.tsv: columns 1-4 differ")
-print(f"COUNT plan_dumps_identical={same}/{dumps} plan_logs_identical={same_logs}/{logs}")
+print(f"COUNT plan_dumps_identical={same}/{dumps} plan_logs_identical={same_logs}/{logs}"
+      f" plan_logs_known_r2_change={known}/{len(KNOWN)}")
 for p in problems:
     print(f"DIFFERS {p}")
 if not problems:
-    print("     byte-identical to the stored evidence corpus_validation/plans (logs without COMPILE_NS)")
+    print("     byte-identical to the stored evidence corpus_validation/plans (logs without COMPILE_NS"
+          " and the known R2 counter change)")
 sys.exit(1 if problems else 0)
 PY
 }

@@ -13,7 +13,7 @@ EXPERIMENT_URL="${RDB_EXPERIMENT_URL:-https://github.com/michalwidera/rdb-experi
 DOCS_EN_URL="${RDB_DOCS_EN_URL:-https://github.com/michalwidera/documentation-rdb.git}"
 PAPER_URL="${RDB_PAPER_URL:-https://github.com/michalwidera/paper-arXiv.git}"
 
-ENGINE_SNAPSHOT="0a4657087384f4c99ad667bccadf6e80a6e57eee"
+ENGINE_SNAPSHOT="806a2cce24475acd0bb316af3b95b77cead90db0"
 EXPERIMENT_SNAPSHOT="65fbcf1d806562bdbc71e849260b4d7fef9f338f"
 DOCS_EN_SNAPSHOT="514705d70f022d258462d90ff569f9cedcd0ec04"
 PAPER_SNAPSHOT="95093fa974142cd564aa77c86123cab0860093bc"
