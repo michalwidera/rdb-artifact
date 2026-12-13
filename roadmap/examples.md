@@ -149,7 +149,9 @@ The inequality is not always strict: when the input tails are so large that the 
 <a id="example-r2"></a>
 ## R2 example: sharing the computation over `A+B` and `B+A`
 
-R2 compares fingerprints of explicit `SELECT` computations whose `FROM` tree contains a stream sum `+`; other queries get no fingerprint. The fingerprint covers the interval, the `FROM` tree, the resolved field programs and their shapes. Origin and tail follow from the plan. When building the fingerprint the compiler orders the two children of every single `+` node, keeping the grouping of the tree. Therefore in this example `A+B` and `B+A` give the same `FROM` part of the fingerprint, and both expressions reach the same source fields. The F9-R2 family of Section 8 uses this arrangement.
+R2 compares keys of explicit `SELECT` computations whose `FROM` tree contains a stream sum `+`; other queries get no key. The key covers the exact rational interval, the `FROM` tree, the resolved field programs and their shapes. Programs are compared token by token: opcode, operand type and full operand value, bitwise for floating-point constants (`shareEquivalentSelectComputations` in `src/retractor/lib/compiler.cpp` since engine `806a2cce`; up to `0a465708` the key was a textual fingerprint with six significant digits and no operand type, see [`MANIFEST.md`](../MANIFEST.md) section 2.1). Origin and tail follow from the plan. When building the key the compiler orders the two children of every single `+` node, keeping the grouping of the tree. Therefore in this example `A+B` and `B+A` give the same `FROM` part of the key, and both expressions reach the same source fields.
+
+R2 conservatively builds no key, and so shares nothing, for a query with record windows (`MIN(e:N)` and the other windowed aggregates), for a field with an unresolved reference (`PUSH_ID1`-`PUSH_ID5`, `PUSH_IDX`, `PUSH_TSCAN`) and for a field that refers to its own stream. These exclusions only narrow sharing; the paper does not list them. The F9-R2 family of Section 8 uses this arrangement.
 
 The comparison uses the bundles `DEFAULT` and `NO_R2_CANON`. The second profile disables only the commutative canonicalization `RDB_OPT_COMMUTATIVE_ADD`. Ordinary structural deduplication stays on in both.
 
@@ -160,7 +162,7 @@ SELECT Sqrt(A[0]*A[0]+B[0]*B[0]) STREAM m1 FROM A+B
 SELECT Sqrt(A[0]*A[0]+B[0]*B[0]) STREAM m2 FROM B+A
 ```
 
-Without canonicalization of the operands the `FROM` fingerprints differ and each monitor computes the square root separately. The dump also shows the local field indices determined after the fingerprints are compared. The sum `B+A` arranges the fields so that in `m2` the field from `A` has index 1 and the field from `B` index 0.
+Without canonicalization of the operands the `FROM` keys differ and each monitor computes the square root separately. The dump also shows the local field indices determined after the keys are compared. The sum `B+A` arranges the fields so that in `m2` the field from `A` has index 1 and the field from `B` index 0.
 
 ```
 m1(1/100)
@@ -181,7 +183,7 @@ m2(1/100)
         ADD CALL(Sqrt)
 ```
 
-With R2 both computations have the same fingerprint. The compiler picks the plan of `m1` as the representative of the group, copies its computation into `STREAM_SELECT_m1` and redirects both public monitors to this substrate.
+With R2 both computations have the same key. The compiler picks the plan of `m1` as the representative of the group, copies its computation into `STREAM_SELECT_m1` and redirects both public monitors to this substrate.
 
 ```
 STREAM_SELECT_m1(1/100)
@@ -243,7 +245,7 @@ m2(1/100)  origin=1
 
 (The field programs are omitted; they are as in the plan without R2.)
 
-The logical origin of `m2` is 1, while `m1` starts at 0. For `n ≥ 1` the record `m2[n]` corresponds to `m1[n-1]`. On the data of the previous example, at index 1 `m1` holds 10 and `m2` holds 5. The files can therefore share a prefix of values despite the difference after aligning the logical indices. With R2 on, both computations stay separate, because the shift changes the fingerprint of the `FROM` tree.
+The logical origin of `m2` is 1, while `m1` starts at 0. For `n ≥ 1` the record `m2[n]` corresponds to `m1[n-1]`. On the data of the previous example, at index 1 `m1` holds 10 and `m2` holds 5. The files can therefore share a prefix of values despite the difference after aligning the logical indices. With R2 on, both computations stay separate, because the shift changes the key of the `FROM` tree.
 
 ### Counterexample with field order in `SELECT *`
 
