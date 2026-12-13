@@ -199,7 +199,7 @@ How it differs from the analytic path:
 
 ### Single slot overruns in the K26v3 matrix (post hoc)
 
-The verdict of H9 judges the real-time regime of the K26v3 matrix by the stop criterion of `verdict.py` (STOP-8: a lost record, or a p99 compute time above 80% of the shortest slot), and that criterion holds in every run. Single slots are a different quantity. `WERDYKT.md` of K26v3 stated that the matrix had none above its slot, and the internal review of 2026-12-12 found 184 (retractordb #678, P0.2). The check reads the raw probes of the matrix on a pinned clone of `rdb-experiment` (`bin/checkout.sh`):
+The verdict of H9 judges the real-time regime of the K26v3 matrix by the stop criterion of `verdict.py` (STOP-8: a lost record, or a p99 compute time above 80% of the shortest slot), and that criterion holds in every run. Single slots are a different quantity. `WERDYKT.md` of K26v3 stated that the matrix had none above its slot, and the internal review of 2026-12-12 found 184 (retractordb #678, P0.2; the dated correction at the end of `WERDYKT.md`). The check reads the raw probes of the matrix on a pinned clone of `rdb-experiment` (`bin/checkout.sh`):
 
 ```bash
 python3 -I bin/check_k26v3_slots.py ./artifact-workspace/rdb-experiment --rows over_longest_slot.tsv
@@ -222,7 +222,7 @@ COUNT over_longest_slot_max_ns=987103484 at F9-R1 NO_R1_FACTOR Q=32 block=20 ite
 COUNT over_shortest_slot=264 runs=241
 ```
 
-The 184 overruns are 0.00256% of the slots and are spread evenly over the four profiles; their cause was not determined. `--rows` lists them with the wake lag of the next slot. The check is not a group of `bin/review.sh`: it needs the three archives, about 96 MB, which the mirror path does not fetch, and its result is descriptive and does not enter the verdict.
+The 184 overruns are 0.00256% of the slots and occur in all four profiles; their cause was not determined. `--rows` lists them with the wake lag of the next slot. The check is not a group of `bin/review.sh`: it needs the three archives, about 96 MB, which the mirror path does not fetch, and its result is descriptive and does not enter the verdict.
 
 ### The `fig:qrs` window
 
