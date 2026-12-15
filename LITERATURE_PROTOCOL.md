@@ -4,9 +4,9 @@ The Related Work section of the paper positions the contribution against prior w
 
 The review was run in two passes. The **first pass** (2026-08-02) used five routes over the axis of the *technique* (plan normalization, rewriting, multi-query optimization) and over the clock-calculus literature. The **extension** (2026-08-24 and 2026-08-25) was started when the first pass turned out to have assessed the nearest neighbor of the sharing result on the wrong axis (section 5.1); it added the axis of the *shared resource*, two forward citation chases, two phrase sweeps, three subscription indexes, a manual Google Scholar pass and the four most recent volumes of the target venue. The coverage end date of the whole review is **2026-08-25**: nothing published or indexed after that date was searched.
 
-The protocol is extracted from the authors' working notes of the review. What was left out is editorial: notes on how the paper text was to be changed, bibliography bookkeeping and internal decision records. Search records, counts, criteria and assessments are reproduced as recorded. One identifier in the recorded results was withheld for double-anonymous review; the places are marked.
+The protocol is extracted from the authors' working notes of the review. What was left out is editorial: notes on how the paper text was to be changed, bibliography bookkeeping and internal decision records. Search records, counts and criteria are preserved. Section 3.3 identifies a later correction to the scope rationale. One identifier in the recorded results was withheld for double-anonymous review; the places are marked.
 
-Hypothesis numbers follow [`MAP.md`](MAP.md), *Hypotheses - state*: **H9** is the sharing result (`equivalence-guarded materialization sharing`), **H10** the startup-boundary result (`plan-derived startup boundaries`). The rule `R1` is the rate-matched shift identity and `R2` the canonical ordering of commutative stream-sum operands before subplan fingerprinting.
+Hypothesis numbers follow [`MAP.md`](MAP.md), *Hypotheses - state*: **H9** is the sharing result (`equivalence-guarded materialization sharing`), **H10** the startup-boundary result (`plan-derived startup boundaries`). The rule `R1` is the rate-matched shift identity and `R2` the canonical ordering of commutative stream-sum operands before the compiler compares canonical keys.
 
 ## 1. What the paper states and where it is recorded
 
@@ -18,7 +18,6 @@ Hypothesis numbers follow [`MAP.md`](MAP.md), *Hypotheses - state*: **H9** is th
 | across the 21 entries of the protocol's state-sharing matrix, none matched both the substrate unit and the compiler-established identity | the two-part test: 2.2; the 21 entries and how they are counted: 7.2 |
 | this directed review does not establish absence universally | the limits: 9 |
 | coverage is English-language apart from one cited Polish work | 9.3 |
-| Simulink rate transitions and Kafka Streams state stores were excluded by decision, as neither has a peer-reviewed description | 3.3 |
 | the protocol records the search routes and their limitations, including sparse cross-citation within the state-sharing literature | routes: 4, 5; limits: 9; sparse cross-citation: 8 |
 
 A gating work, here and below, is a work that answers both parts of the relevant two-part test (section 2.2) the way the paper does. The review found none on either axis.
@@ -113,9 +112,14 @@ Stated operationally, so that they apply without knowledge of the paper.
 | Girault, *Technical Perspective: Toward a Formally Verified Compiler*, CACM | editorial commentary (E2) |
 | Buck, doctoral dissertation, UCB/ERL M93/69, 1993 | the longer version of Buck and Lee, ICASSP 1993 (matrix D1), which is the version read (E3); the only one of the five in scope, see 9.3 |
 
-### 3.3. Exclusions by decision
+### 3.3. Scope of the sharing comparison
 
-Two neighbors are absent from the comparison by decision, not because a search missed them: **Simulink** (`Rate Transition` blocks and explicit sample times) and the **state stores of Kafka Streams**. Neither has a peer-reviewed description; both are documented only by their vendors, and product documentation was not admitted as prior work. Both are named here so that the absence is not mistaken for a gap in the search. The neighboring Flink state-store entry needed no such decision: it is covered by a peer-reviewed description (*Disaggregated State Management in Apache Flink 2.0*, PVLDB 18(12), 2025).
+**Scope clarification, 2026-12-15.** The original search closed on 2026-08-25. The two mechanisms below were outside the comparison. The earlier explanation incorrectly said that neither had a peer-reviewed description. The following checks of the cited passages clarify the boundary under (A1) in section 2.2. They do not change the search dates, the 126-file corpus or the 21 entries in section 7.2.
+
+- **Simulink.** [Qin, Luo and Zhao, *Laxity Release Optimization for Simulink Models*, IFAC 2014](https://doi.org/10.3182/20140824-6-ZA-1003.00638), p. 9605, describe how a Rate Transition block buffers data or delays a transfer between tasks with different sample times. The unit is a connection between tasks.
+- **Kafka Streams.** [Wang et al., *Consistency and Completeness: Rethinking Distributed Stream Processing in Apache Kafka*, SIGMOD 2021](https://doi.org/10.1145/3448016.3457556), sections 3.2 and 3.3, describe operator state stores and their changelog topics. In the example, topology generation can reuse a sink topic for an aggregation changelog. This is a decision before execution, relevant to (A2), but the shared unit is a topic.
+
+Neither example uses a materialized substrate stream identified by rate, logical origin and startup tail as its unit of sharing. The review also covers Flink state stores through *Disaggregated State Management in Apache Flink 2.0*, PVLDB 18(12), 2025.
 
 ### 3.4. Reading basis
 
@@ -560,7 +564,7 @@ Further works on the axis, assessed in the routes of section 5 and not entered a
 | Work | Separates `O_S` and `W_S`? (B1) | Where the quantity comes from (B2) | Outcome |
 |---|---|---|---|
 | Geilen, Tripakis, Wiggers, HSCC 2011 | **yes** - timed actor interface theories keep both, encoding absence as an event at time infinity; refinement is "no fewer events and no later" | from a **timing model** over event traces; the quantity orders both cases but gives no index of the first of them | **conceptual precedent - the only one in the whole review** |
-| PolyGraph, STTT 2021 | no - the startup quantity is a phase | **supplied by the designer**; the tool checks liveness; automatic inference of phases is named as future work | the nearest neighbor on the arithmetic itself (rational rates `p/q`, hyperperiod) |
+| PolyGraph, STTT 2021 | no - uses phases and initial markings | the designer supplies them and the tool checks liveness. The authors identify automated assistance in choosing them as future work | the nearest arithmetic model (rational communication rates, frequency constraints on a subset of actors, global hyperperiod) |
 | van Wanrooij, Basten, Geilen, ACM TECS 2025 | no - computes times, not indices | ASAP derived, all upper bounds supplied; infeasibility is a model error fixed by hand | does not answer as the paper does |
 | Ghamarian et al. (A7a/A7b) | no | temporal quantities from self-timed execution | as in 7.1 |
 
@@ -607,7 +611,7 @@ These limits concern the positioning of the paper, not its results.
 - English-language work only, apart from one Polish-language item of the authors already in the bibliography.
 - No survey of dissertations or technical reports. One technical report in scope - Buck's Berkeley dissertation on bounded-memory scheduling of dynamic dataflow graphs, UCB/ERL M93/69 (3.2) - was sought and not obtained; a file that had passed for it is the four-page ICASSP paper.
 - Coverage is bounded above by the material available on 2026-08-25.
-- Exclusions by decision: Simulink and Kafka Streams state stores (3.3).
+- The sharing comparison excludes the Simulink rate-transition and Kafka Streams state-store examples on the unit-of-sharing criterion (3.3).
 
 ### 9.4. Named items not resolved
 
@@ -629,7 +633,7 @@ An internal review of the paper asked why the window-aggregate sharing line name
 | Carbone, Traub, Katsifodimos, Haridi, Markl, *Cutty: Aggregate Sharing for User-Defined Windows*, CIKM 2016 | slices (partial aggregates) among the windows of one aggregator over one shared input stream; the user-defined windows of one aggregator share one aggregation function; the paper calls its scope "single operator aggregation sharing" and leaves grouping queries into aggregators to plan optimizers (Weave Share, TriWeave) | runtime, inside one window operator: a shared discretizer marks window begins and ends per record, and windows defined on different measures (time, distance) are aligned only through the records at which they begin | the same unit as B6 and µWheel (7.2, entry 14); no materialized stream, no plan normalization | L |
 | Traub, Grulich, Rodríguez Cuéllar, Breß, Katsifodimos, Rabl, Markl, *Scotty: General and Efficient Open-Source Window Aggregation for Stream Processing Systems*, ACM TODS 46(1), 2021; integrates *Scotty*, ICDE 2018, and *Efficient Window Aggregation with General Stream Slicing*, EDBT 2019 | slices (partial aggregates) among the windows added to one window operator over a single input stream ("All presented concepts process a single input stream"), generalized to session windows, count-based measures, holistic aggregates and out-of-order streams; a drop-in window operator "without changing [its] input or output semantics", so values are preserved by construction | runtime, inside one operator; queries "can be added or removed from the aggregator" and it "adapts on the fly". Query fusion (section 7.3.2, Algorithm 2) skips the edges of a tumbling window B when an existing window A satisfies `l_B mod l_A = 0` and `(ts_B - ts_A) mod l_A = 0`, and drops A when the new window covers its edges - containment by period divisibility and start-time congruence, in the order of addition | the same unit as B6. The fusion test is the nearest arithmetic precedent in the window line for the paper's agreement of rate and origin, but it decides which slice edges to generate, not which outputs are identical: both queries keep their own windows, lengths and start times are integers, there is no startup tail, and the paper itself calls the fusion "similar" to Weaving and "orthogonal" to its contribution | L |
 
-Both were read in full. Neither work answers (A1) or (A2) as the paper does, so neither is a gating work. Scotty describes Kafka Streams only through a Confluent blog post (its reference 71), which agrees with the exclusion of Kafka Streams state stores in 3.3. The paper cites Cutty and the TODS version of Scotty in the sentence on window-aggregate sharing in Related Work; that sentence states the unit difference (slices or partial aggregates within one window operator, not materialized streams). Bibliographic data were taken from Crossref, not from the PDFs: the TODS manuscript carries template placeholders in its footer.
+Both were read in full. Neither work answers (A1) or (A2) as the paper does, so neither is a gating work. Scotty's reference 71 is a Confluent blog post. Section 3.3 assesses the Kafka Streams mechanism directly from Wang et al. The paper cites Cutty and the TODS version of Scotty in the sentence on window-aggregate sharing in Related Work; that sentence states the unit difference (slices or partial aggregates within one window operator, not materialized streams). Bibliographic data were taken from Crossref, not from the PDFs: the TODS manuscript carries template placeholders in its footer.
 
 Leads raised by both works were not assessed: Weave Share and TriWeave (Guirguis, Sharaf, Chrysanthis, Labrinidis, CIKM 2011 and ICDE 2012), heuristic grouping of multiple aggregate continuous queries driven by runtime metrics, cited by Cutty and Scotty, and F1 (Shein, Chrysanthis, Labrinidis, CIKM 2015), cited by Scotty in the same group.
 
@@ -683,9 +687,9 @@ Systems were sought not only among databases and streaming platforms but among a
 | StreamIt | cited (7.1, C1) |
 | GNU Radio | named in the paper as a tool that carries these operations in practice |
 | Faust | cited |
-| Simulink (`Rate Transition`, explicit sample times) | excluded by decision (3.3) |
+| Simulink (`Rate Transition`, explicit sample times) | buffers a connection between tasks, outside (A1). See 3.3 |
 | Lingua Franca | cited, read in full |
 | Materialize | cited through Shared Arrangements; a separate description not found (9.4) |
 | RisingWave | cited (2022 conference description); a full version not found (9.4) |
-| Apache Flink | cited; its state stores covered by a peer-reviewed description (3.3) |
-| Kafka Streams state stores (added by the extension) | excluded by decision (3.3) |
+| Apache Flink | cited. See 3.3 for the state-store reference |
+| Kafka Streams state stores (added by the extension) | operator state and changelog topics, outside (A1). See 3.3 |
