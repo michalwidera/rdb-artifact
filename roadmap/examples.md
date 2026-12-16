@@ -142,7 +142,7 @@ Both plans have interval `1/15` and origin 3. The tail of the public output `lhs
 
 Where these numbers come from (Section 5, equation 10): `Δa/Δb = 1/2`, so `p = 1`, `q = 2`, `L = p + q = 3`. The input tails are zero, also after the shift (`max(0, 0 - m) = 0`), so the interleave tail on both sides is `max(⌈0·3/2⌉, ⌈(1·3 - 1)/1⌉) = 2`. The left side leaves this tail on the output. The right side shortens it by the shift by `L = 3` (Table 1, shift row): `max(0, 2 - 3) = 0`. This is the strict instance from the proof of the theorem.
 
-With the rates reversed (`A` every `1/5`, `B` every `1/10`) the condition requires `i = 1`, `k = 2`, that is `(A>1)#(B>2)`. Then `p = 2`, `q = 1`, the interleave tail is `⌈(3 - 1)/2⌉ = 1`, and compilation gives `tail=1` without R1 and tail 0 with R1, again at origin 3. The interleave tail thus depends on the phase of the interval ratio, not only on its value.
+Swap the input intervals so that `A` arrives every `1/5 s` and `B` every `1/10 s`. The reduced ratio `Δa/Δb` changes from `1/2` to `2/1`. The smallest matched shifts are now `i = 1` and `k = 2`, giving `(A>1)#(B>2)`. Both input tails remain zero and the period still has three slots. With `p = 2` and `q = 1`, equation (10) gives an interleave tail of `⌈(3 - 1)/2⌉ = 1` instead of 2. Compilation gives `origin=3` for `lhs` in both profiles, with tail 1 under `NO_R1_FACTOR` and 0 under `DEFAULT`. The reduced ratio fixes the order of the records within the period.
 
 The inequality is not always strict: when the input tails are so large that the interleave tail exceeds `L`, both sides can keep a positive tail. The theorem only guarantees that the right side never has a longer tail. Such a case was not compiled here.
 
@@ -151,7 +151,7 @@ The inequality is not always strict: when the input tails are so large that the 
 
 R2 compares keys of explicit `SELECT` computations whose `FROM` tree contains a stream sum `+`; other queries get no key. The key covers the exact rational interval, the `FROM` tree, the resolved field programs and their shapes. Programs are compared token by token: opcode, operand type and full operand value, bitwise for floating-point constants (`shareEquivalentSelectComputations` in `src/retractor/lib/compiler.cpp` since engine `806a2cce`; up to `0a465708` the key was a textual fingerprint with six significant digits and no operand type, see [`MANIFEST.md`](../MANIFEST.md) section 2.1). Origin and tail follow from the plan. When building the key the compiler orders the two children of every single `+` node, keeping the grouping of the tree. Therefore in this example `A+B` and `B+A` give the same `FROM` part of the key, and both expressions reach the same source fields.
 
-R2 conservatively builds no key, and so shares nothing, for a query with record windows (`MIN(e:N)` and the other windowed aggregates), for a field with an unresolved reference (`PUSH_ID1`-`PUSH_ID5`, `PUSH_IDX`, `PUSH_TSCAN`) and for a field that refers to its own stream. These exclusions only narrow sharing; the paper does not list them. The F9-R2 family of Section 8 uses this arrangement.
+R2 conservatively builds no key, and so shares nothing, for a query with record windows (`MIN(e:N)` and the other windowed aggregates), for a field with an unresolved reference (`PUSH_ID1`-`PUSH_ID5`, `PUSH_IDX`, `PUSH_TSCAN`) and for a field that refers to its own stream. These exclusions narrow the set of candidates. Both queries below qualify for R2.
 
 The comparison uses the bundles `DEFAULT` and `NO_R2_CANON`. The second profile disables only the commutative canonicalization `RDB_OPT_COMMUTATIVE_ADD`. Ordinary structural deduplication stays on in both.
 
@@ -206,17 +206,32 @@ m2(1/100)
 
 (The compiler prints each instruction on its own line; here they are joined three per line for brevity.)
 
-In the plan with sharing the engine computes the square root once per record of the shared substrate. The monitors `m1` and `m2` keep their own names and public schemas. To check, save the listing as `r2.rql` in a separate directory and produce consecutive multiples of 3 and 4.
+<a id="r2-write-counter"></a>
+### Fewer computations can mean more writes
+
+Run the two bundles in turn, each in a fresh directory and a separate Bash session so that `$` gives each run a distinct instance name. Save the listing as `r2.rql` and put the chosen bundle's `bin` directory first on `PATH`. The two probes report logical writes and executed work on standard error.
 
 ```bash
 seq 3 3 240 > a.txt
 seq 4 4 320 > b.txt
-xretractor r2.rql -r -k -f -m 48
+touch empty.toml
+xretractor r2.rql -c
+RDB_BENCH_LOGICAL=1 RDB_BENCH_WORK=1 xretractor r2.rql -r -k -f -m 48 \
+  --config empty.toml -n "r2demo$$"
 od -An -v -td4 m1
 od -An -v -td4 m2
 ```
 
-In both bundles both outputs hold 47 records each with the values `5, 10, 15, …, 235`. In the F9-R2 campaign, with `Q = 8` monitors in two forms, this mechanism gives a 50.0% reduction in logical materialization-write bytes per public record against the ablation (Table 3, Section 8) and a twofold fall of the work counter ([calculation from the campaign counts](#sharing-counts)).
+Both profiles keep the two public names and schemas. Each output contains the same 47 values, `5, 10, 15, …, 235`. In the `WORK` line, read `add: scalenia` for the number of stream-sum merges. In the `LOGICAL` line, divide `bajty` under `substrat` by `dopisania` under `publiczne` to get [logical bytes per public record](vocabulary.md#logical-byte).
+
+| Profile | Stream-sum merges | Substrate bytes | Public appends | Bytes per public record |
+|---|---:|---:|---:|---:|
+| `NO_R2_CANON` | 94 | 0 | 94 | 0 |
+| `DEFAULT` | 47 | 423 | 94 | 4.5 |
+
+With one monitor per form (`A+B` and `B+A`), each monitor initially computes the norm directly in its public stream. R2 computes it once per input pair in the new shared substrate `STREAM_SELECT_m1`. This halves the merge count but adds 47 writes of 9 logical bytes each. A percentage reduction from zero bytes to a positive count is [undefined under the campaign rule][k26-verdict]. This offline run measures counts only and falls outside the preregistered campaign.
+
+The [F9-R2 campaign counts][mechanism] illustrate why the distribution of monitors matters. At `Q = 2` both monitors use `A+B`, so both profiles already share the computation and write 26,991 bytes for 5,998 public appends. At `Q = 8` four monitors use each form. R2 combines two existing substrates into one, [halving both write volume per public record and the work count](#sharing-counts).
 
 ### Counterexample with a shift and a different logical origin
 
@@ -293,7 +308,7 @@ SELECT int(d_acc[0]) STREAM d_out FROM SUMC(d_acc)
 # 3. Squaring (/1000 prevents int32 overflow)
 SELECT d_out[0]^2/1000 STREAM sq_out FROM d_out
 
-# 4. Moving-window integration over 30 samples (~83 ms), limits the band
+# 4. Smooth the squared signal with a 30-sample moving average (~83 ms)
 SELECT int(sq_out[0]) STREAM mwi FROM AVG(sq_out@(1,30))
 
 # 5. Adaptive threshold: moving average over 180 samples (0.5 s)
@@ -310,7 +325,8 @@ How to read it:
 
 * **Window in `FROM`.** In `@(h,w)`, `h` is the window step and `w` its signed size. The wildcard `[_]` takes its width from the schema of the `FROM` clause, that is the 25 slots the window over `mlii` brings there, so `mlii[_]*bpf[_]` forms the 25 products and `SUMC` adds them.
 * **Integer arithmetic.** `SUMC` and `AVG` over an `INTEGER` field give a `RATIONAL`, so each stage returns to `INTEGER` with an explicit `int`. Without the casts the denominators grow from stage to stage and the rational type overflows.
-* **De-interleave.** `&` selects a subsequence of records, without interpolation or filtering. Its argument is the interval of the stream that is **removed**: for 10x decimation of `1/360` it is `1/324`, because `(1/36 · 1/324) / (1/36 + 1/324) = 1/360` by equation (1). The selection is admissible only after stage 4 has limited the envelope band to about 12 Hz, below the 18 Hz Nyquist frequency of the sent stream.
+* **De-interleave.** `&` selects records without interpolation or filtering. Its argument is the interval of the **removed** stream. Removing 324 records per second from 360 leaves 36 per second, so `qrs_feat&1/324` has interval `1/36 s` (equation 1).
+* **Aliasing (Section 10).** The 30-sample moving average smooths the signal. Its first frequency-response zero is at `360/30 = 12 Hz`, but some components above the 18 Hz Nyquist frequency of the output can pass through. For example, before the integer cast, the filter's gain at 30 Hz is `|sin(30π·30/360) / (30 sin(π·30/360))| ≈ 0.129`. At 36 samples per second that component would alias to 6 Hz. The traffic measurements below do not quantify aliasing in record 205.
 
 **Running it.** The run is paced in real time: 180,000 source slots (500 s of signal) take about 8 minutes. Put the `bin` directory of the `DEFAULT` bundle first on `PATH` (see the beginning of this file) and keep the relative layout of `examples/ecg/rec205` and `examples/ecg/rec205_h10`:
 
@@ -322,14 +338,14 @@ cd examples/ecg/rec205_h10
 
 The scripts print their messages in Polish. `bin/reproduce_remeasure.sh` (group `ecg`, [`REPRODUCE.md`](../REPRODUCE.md) §3) runs the same gate on the bundles and compares the result with these pinned values:
 
-| Source slots | Signal | `ecg_raw` records / bytes | `qrs_ship` records / bytes | Ratio | Tail deficit (records) |
+| Source slots | Signal | `ecg_raw` records / bytes | `qrs_ship` records / bytes | Ratio | Startup deficit (records) |
 |---|---|---|---|---|---|
 | 36,000 | 100 s | 35,999 / 287,992 | 3,540 / 28,320 | 10.1692 | 59 |
 | 72,000 | 200 s | 71,999 / 575,992 | 7,140 / 57,120 | 10.0839 | 59 |
 | 108,000 | 300 s | 107,999 / 863,992 | 10,740 / 85,920 | 10.0558 | 59 |
 | 180,000 | 500 s | 179,999 / 1,439,992 | 17,940 / 143,520 | 10.0334 | 59 |
 
-In steady state the ratio is exactly 10 (90% less traffic). The excess over 10 is the startup tail of `qrs_ship`: a constant loss of 59 records (`O+W = 23+36`), the same at every run length. A loss that grew with the run would be a leak, not a tail.
+The steady-state byte ratio is 10 (90% less traffic). The last column gives the **startup deficit** in output records. Run `xretractor rec205-offload.rql -c` in the same directory to see `qrs_ship(1/36)` with logical origin `O = 23` and startup tail `W = 36`. Together they account for `O + W = 59` records. The script calls this column `tail_deficit` and computes `floor(raw_rec / 10) - ship_rec`. For the 100 s run, `floor(35,999 / 10) - 3,540 = 59`. The deficit stays fixed across the four runs, so the measured ratio approaches 10 as the run length grows.
 
 ## Examples and supporting evidence
 
@@ -351,14 +367,14 @@ Find the reference under the section where it appears in the paper. The links op
 
 <a id="interleave-phase-evidence"></a>
 
-For a concrete consequence of the phase term in equation (10), set both input tails to zero (this K24b check is supporting evidence of the artifact; the paper states equation (10) without it). A rule using only the two input tails underestimates the interleave tail by `⌈(p+q-1)/p⌉ ≥ 1` slots. K24b observed that shortfall in all 2,310 nodes examined and K24d confirmed it. The Lean results are `exactInterleaveTail_closed` and `exactInterleaveTail_declared_pos`. [Table 1 proofs](lean.md#machine-status-table-1) · [H10b node observations][phase-nodes] · [H10b in the campaign map](../MAP.md#hypotheses--state)
+The phase in equation (9) is a position within the period. The reduced ratio `p/q` fixes which input supplies each position. With both input tails at zero, simply converting them to output slots gives zero. Equation (10) instead gives `⌈(p+q-1)/p⌉ ≥ 1` slots. K24b observed that shortfall in all 2,310 nodes examined and K24d confirmed it. The Lean results are `exactInterleaveTail_closed` and `exactInterleaveTail_declared_pos`. [Table 1 proofs](lean.md#machine-status-table-1) · [H10b node observations][phase-nodes] · [H10b in the campaign map](../MAP.md#hypotheses--state)
 
 ### Sections 6 and 7. Protocols, measurements and the plan-size result
 
 | Paper reference | What to inspect |
 |---|---|
 | 6, preregistration and analysis | For the plan-size study, the K6c protocol specifies the 10% rule and the analysis script applies it to the runs. For sharing, K23 is the first registration of the primary thresholds. K26v3 records the protocol and decision script used for Table 3. [K6c protocol][k6-protocol] · [K6c analysis][k6-analysis] · [First sharing protocol][k23-protocol] · [K26v3 protocol][k26-protocol] · [K26v3 decision script][k26-verdict] |
-| 6, split between engine revisions | W2, W3, W4, W5 and W7 ran on the earlier engine revision. W8 and W9 ran after the IPC scheduling repair. In the audit of that repair the `ALGSTRUCT/STRUCT` ratio shifted by −0.0077 for `W2_Q32` and −0.0126 for `W3_d3`, both within the prespecified ±0.02 margin. [Revision history][k6-protocol] · [Audit of the first repair][bias1] · [Audit of the scheduling repair][bias2] |
+| 6, split between engine revisions | W2, W3, W4, W5 and W7 ran on the earlier engine revision. W8 and W9 ran after the IPC scheduling repair. The audit covered only two cells. The `ALGSTRUCT/STRUCT` ratio shifted by −0.0077 for `W2_Q32` and −0.0126 for `W3_d3`, both within the prespecified ±0.02 margin. The audit cannot establish the direction or size of the effect in W8 or W9. [Revision history][k6-protocol] · [Audit of the first repair][bias1] · [Audit of the scheduling repair][bias2] |
 | 6, core assignment, kernel and machine state | The K6c W2 study records the worker configuration before and after the study, periodic load and temperature readings, and one timing row per run. In K26v3 the worker record gives `isolcpus=3 nohz_full=3 rcu_nocbs=3` and governor `performance`. For one run's temperature before and after execution, open `F9-R2/raw/block-01/q-1/order-4_DEFAULT/summary.tsv` in the archive below (38.946 °C and 39.920 °C). [Core assignment and sampling requirements][requirements] · [W2 before][state-before] · [W2 after][state-after] · [W2 samples][w2-samples] · [W2 runs][w2-runs] · [K26v3 worker][worker] · [F9-R2 raw archive][p8-archive] |
 | 6, artifact only (not in the paper): 360 Hz timing anchor | In R618 K18c the median slot compute time was 851.6 µs and the maximum used 44.1% of the slot. [Timing measurement][anchor360] |
 | 7, Table 2 and the cost model cited in §10 | The closest cell was `W9_Q08`: its median time ratio of 0.913 missed the 0.90 cutoff. The separate cost model was fitted on W2, W3, W5 and W7. Its mean absolute relative error on W4 and W9 was 258.3%. [13 cells of Table 2][k6-summary] · [Individual W9 runs][w9-runs] · [Held-out predictions and errors][cost] |
@@ -424,6 +440,8 @@ Only when R1 first brings both shift forms to `(A#B)>3` and `(C#D)>3` (dropping 
 <a id="sharing-counts"></a>
 
 **Counts behind Table 3 and Figure 3.** Read `substrate_bytes / public_appends` for the write volume per public record. For F9-R2 at `Q=8`, `DEFAULT` writes 26,991 bytes and `NO_R2_CANON` writes 53,982 for the same 23,992 public appends. This gives 1.125 and 2.25 bytes per record, a 50% reduction. The costly-evaluation counts in those rows are 2,999 and 5,998. The same table lists substrate and work counts at every tested `Q`. Against the minimal ablation at eight monitors, work falls by factors of 2, 5 and 4 for F9-R2, F9-R1 and F9-X. [Counts by family, profile and Q][mechanism] · [Per-block timings][timing] · [Ratios, confidence intervals and verdict][summary]
+
+**Small monitor counts.** At `Q = 1, 2` the measured byte savings over minimal ablation round to 0.0% in each family. For F9-R1 at `Q = 1`, different startup tails give slightly different record counts, so the [measured reduction][mechanism] is `100 × (1 − (40473/4496)/(40455/4494)) ≈ 0.0000099%`. For F9-R2 at `Q = 1` both profiles write zero substrate bytes. The [decision script][k26-verdict] assigns zero savings in that case. The [two-monitor example](#r2-write-counter) shows what changes when only the reference writes zero bytes.
 
 <a id="history-capacity"></a>
 
