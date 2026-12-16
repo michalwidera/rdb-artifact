@@ -340,7 +340,7 @@ Find the reference under the section where it appears in the paper. The links op
 | Paper reference | Example and source |
 |---|---|
 | 2.1, RQL and stored streams | To interpret an output, start with the documentation's two-field record example under “A default artifact”. It shows how the descriptor, payload, null/gap index and shadow files fit together. [Storage files][storage] · [RQL syntax][syntax] |
-| 2.3, counts per family | In the unmodified F1 program, the counts of explicit loops, window state and pacing constructs (C1, C3, C4) are 0, 0, 0 in RQL, 2, 1, 4 in Python, and 3, 1, 4 in Flink. Each of the 15 comparisons checks 2,000 positions against the oracle. The separate edit-site comparison gives RQL 0, 1 and 2 wins out of four changes in F1, F2 and F3 respectively. [Construct counts][k22-counts] · [Oracle results][k22-oracle] · [Edit-site counts][k22-edits] |
+| 2.1, counts per family | In the unmodified F1 program, the counts of explicit loops, window state and pacing constructs (C1, C3, C4) are 0, 0, 0 in RQL, 2, 1, 4 in Python, and 3, 1, 4 in Flink. Each of the 15 comparisons checks 2,000 positions against the oracle. The separate edit-site comparison gives RQL 0, 1 and 2 wins out of four changes in F1, F2 and F3 respectively. [Construct counts][k22-counts] · [Oracle results][k22-oracle] · [Edit-site counts][k22-edits] |
 | 3, ECG on MIT-BIH record 205 | The worked example includes the complete offload program, filter stages, run commands and output counts. Over 500 seconds the raw stream carries 10.03 times as many bytes as `qrs_ship`. The startup deficit is 59 records (`O+W = 23+36`). [Offload program and results](#example-ecg) · [Original ECG walkthrough][ecg-doc] |
 
 ### Sections 4 and 5. Proofs and oracle checks
@@ -425,6 +425,18 @@ Only when R1 first brings both shift forms to `(A#B)>3` and `(C#D)>3` (dropping 
 
 **Counts behind Table 3 and Figure 3.** Read `substrate_bytes / public_appends` for the write volume per public record. For F9-R2 at `Q=8`, `DEFAULT` writes 26,991 bytes and `NO_R2_CANON` writes 53,982 for the same 23,992 public appends. This gives 1.125 and 2.25 bytes per record, a 50% reduction. The costly-evaluation counts in those rows are 2,999 and 5,998. The same table lists substrate and work counts at every tested `Q`. Against the minimal ablation at eight monitors, work falls by factors of 2, 5 and 4 for F9-R2, F9-R1 and F9-X. [Counts by family, profile and Q][mechanism] · [Per-block timings][timing] · [Ratios, confidence intervals and verdict][summary]
 
+<a id="history-capacity"></a>
+
+**Required history at `Q = 8` (post hoc).** In the [K26v3 plan logs][capacity-k26], read `suma` on the `PLAN capacity` line of `corpus_validation/plans/<profile>/F9_*_Q8.stderr`. It sums the required history capacities across streams in the plan, counting records regardless of width. The [R593 replication][capacity-r593] gives the same totals. The last column uses the [write counters][mechanism] for the original campaign.
+
+| Family | Minimal ablation | History, ablation (records) | History, `DEFAULT` (records) | Reduction in logical bytes written per public record |
+|---|---|---:|---:|---:|
+| F9-R1 | `NO_R1_FACTOR` | 21 | 12 | 50.0% |
+| F9-R2 | `NO_R2_CANON` | 8 | 8 | 50.0% |
+| F9-X | `NO_R1_NO_R2` | 44 | 24 | 58.3% |
+
+In F9-R2, the write volume per public record halves while the plan still requires eight records of history. Neither measure establishes how much RAM the process uses.
+
 **Open circles in Figure 3.** For F9-X at `Q=8`, compare each single-pass profile with `NO_R1_NO_R2`. All four profiles retain structural sharing. Compute the percentage reduction as `100 * (1 - bytes_per_record / baseline_bytes_per_record)` using the unrounded [counts][mechanism]. For each profile, map block number to `compute_median_ns` in the [timing table][timing]. Pass the profile and baseline maps, in that order, to [`paired_bootstrap_ratio`][k26-verdict]. With the frozen seed and 10,000 resamples of the 20 pairs, `NO_R1_FACTOR` (R2 only) gives 16.7% and 0.892 [0.886, 0.894]. `NO_R2_CANON` (R1 only) gives 50.0% and 0.778 [0.774, 0.794]. Both comparisons are descriptive and have no decision threshold.
 
 <a id="time-ratios-by-q"></a>
@@ -459,7 +471,7 @@ For the retrospective application of the 10% rule, Table 3 gives the time ratios
 
 **Literature search.** The protocol gives the databases, search strings, dates, counts and exclusions. Its nearest-work matrices show which papers establish each part of the comparison. [Search routes and review protocol](../LITERATURE_PROTOCOL.md) · [Manifest entry](../MANIFEST.md#6-literature-review-protocol)
 
-**Applicability to shipped examples.** The compile-only survey counted applications of each pass. The later check compared the complete plan listings of 27 shipped examples with the optimizer on and off. Its per-example census records the comparison in each output mode. [Survey of 80 programs][survey] · [27-example census][census]
+**Applicability to shipped examples.** Of 80 files per profile, 75 compiled and five were rejected as expected. All five R1 rewrites occurred in regression tests. The 18 R2 key canonicalizations spanned 13 files, including shipped examples. Canonicalizing a key alone does not establish sharing. A separate comparison found byte-identical plan listings with the optimizer on and off for all 27 shipped examples. [Survey of 80 programs][survey] · [27-example census][census]
 
 **Reproduction.** The manifest identifies the engine, experiment data, documentation and binary bundles. From the extracted reviewer package, `bash bin/review.sh` regenerates the analysis. `bash bin/review.sh --remeasure` repeats the deterministic engine measurements on x86-64 or aarch64. The guide specifies the inputs, expected counts and scope of each run. [Repository pins](../MANIFEST.md#1-repositories-and-the-pinned-default-layout) · [Analytic run](../REPRODUCE.md#without-git-from-the-reviewer-mirror) · [Remeasurement](../REPRODUCE.md#without-a-compiler-remeasuring-the-deterministic-quantities) · [Recorded mirror trials](../MIRROR_TRIAL.md)
 
@@ -507,6 +519,8 @@ For the retrospective application of the 10% rule, Table 3 gives the time ratios
 [k26-gen]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/gen_corpus.py
 [k26-gates]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/matrix/gates.tsv
 [k26-gate-code]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/run_gates.py
+[capacity-k26]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/corpus_validation/plans/DEFAULT/F9_R2_Q8.stderr
+[capacity-r593]: https://anonymous.4open.science/r/retractordb-experiment/results_20261103_R593_H9/corpus_validation/plans/DEFAULT/F9_R2_Q8.stderr
 [mechanism]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/matrix/mechanism.tsv
 [timing]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/matrix/timing.tsv
 [summary]: https://anonymous.4open.science/r/retractordb-experiment/results_20260814_K26v3/SUMMARY_EN.md
