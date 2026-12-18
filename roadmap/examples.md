@@ -280,7 +280,7 @@ Section 3 of the paper lists this program up to the feature stream `qrs_feat`, w
 
 **Where the file is.** `examples/ecg/rec205_h10/rec205-offload.rql` in the engine pin `806a2cce` ([`MANIFEST.md`](../MANIFEST.md) §1), served by the mirror `retractordb-engine` at the same path. Its SHA-256 is `7cdd782118c41935d81a65947f31a9d62c7c8649b9c781ee6771858185c0bcc8`, the value [`REMEASURE.tsv`](../REMEASURE.tsv) pins for it. The directory also holds `measure.sh` (one run) and `experiment.sh` (the gate over several run lengths). The input data are in the neighbouring directory `examples/ecg/rec205` (`rec205`, `bp_coef.txt`, `d_coef.txt`), which the program reads through relative paths. The variant without rate reduction and the filter coefficients are described in the documentation pin (mirror `documentation-rdb`, `usage-examples/ecg-visualization-mit-bih.md`).
 
-The program follows. The code lines are those of the file. The file's comments are in Polish, so they are replaced here with shorter English ones.
+The listing preserves the RQL statements and summarizes the Polish comments in English.
 
 ```rql
 # Named results and compiler substrates stay in memory by default.
@@ -297,7 +297,7 @@ SELECT ecg.MLII, ecg.V1 STREAM ecg_raw FROM ecg PERSISTENT
 
 SELECT ecg.MLII STREAM mlii FROM ecg
 
-# 1. Bandpass 5-15 Hz: 25-tap FIR convolution
+# 1. 25-tap low-pass FIR filter
 SELECT mlii[_]*bpf[_] STREAM bp_acc FROM mlii@(1,25)+bpf
 SELECT int(bp_acc[0]/1000) STREAM bp_out FROM SUMC(bp_acc)
 
@@ -305,7 +305,7 @@ SELECT int(bp_acc[0]/1000) STREAM bp_out FROM SUMC(bp_acc)
 SELECT bp_out[_]*df[_] STREAM d_acc FROM bp_out@(1,5)+df
 SELECT int(d_acc[0]) STREAM d_out FROM SUMC(d_acc)
 
-# 3. Squaring (/1000 prevents int32 overflow)
+# 3. Square the result and divide by 1000
 SELECT d_out[0]^2/1000 STREAM sq_out FROM d_out
 
 # 4. Smooth the squared signal with a 30-sample moving average (~83 ms)
@@ -321,7 +321,7 @@ SELECT mwi[0]*5, (mwi[0]-mwi_thr[0]*2)*5 STREAM qrs_feat FROM mwi+mwi_thr
 SELECT * STREAM qrs_ship FROM qrs_feat&1/324 PERSISTENT
 ```
 
-How to read it:
+**Filter response.** The original comment gives the band edges of the ideal filter used in the design (5 and 15 Hz). The 25 coefficients in `bp_coef.txt` sum to 494. Before the integer cast, the first stage has its maximum gain at DC (`494/1000 = 0.494`). The five coefficients in `d_coef.txt` sum to zero, so the differentiator removes the DC component.
 
 * **Window in `FROM`.** In `@(h,w)`, `h` is the window step and `w` its signed size. The wildcard `[_]` takes its width from the schema of the `FROM` clause, that is the 25 slots the window over `mlii` brings there, so `mlii[_]*bpf[_]` forms the 25 products and `SUMC` adds them.
 * **Integer arithmetic.** `SUMC` and `AVG` over an `INTEGER` field give a `RATIONAL`, so each stage returns to `INTEGER` with an explicit `int`. Without the casts the denominators grow from stage to stage and the rational type overflows.
