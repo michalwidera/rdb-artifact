@@ -57,7 +57,7 @@ context, never as evidence of the present performance boundary.
 | `results_20260804_K24r` | K24r | Out-of-sample confirmation of part (a) | **superseded by K24d** |
 | `results_20260804_K24b` | K24b | Closing of part (b), seed `20260805` | **superseded by K24d** |
 | `results_20260803_K24` | K24 | The arc's first campaign; it exposed five engine defects | **superseded by K24p** |
-| `results_20260810_K26v2` | K26v2 | An H9 iteration with no verdict | **superseded by K26v3** |
+| `results_20260810_K26v2` | K26v2 | An H9 iteration with no verdict: all 1,440 timing runs finished, then the decision procedure (`verdict.py`, `reduce_results.py`) failed. The paper quotes its time ratios at `Q = 8` (0.922 F9-R2, 0.989 F9-R1, 0.744 F9-X). `artifacts/K26v2/k26v2_p9/VERDICT.txt` prints the first and the third; the failed counter check withheld the second, which follows from `matrix/timing.tsv` in the same directory with `paired_bootstrap_ratio` of `results_20260814_K26v3/verdict.py` | **superseded by K26v3**; not pooled with it |
 | `results_20260809_K26` | K26 | An H9 iteration closed as `apparatus` | **superseded by K26v3** |
 | `results_20260808_K23v2` | K23 iter. 2 | An H9 iteration; two families fell at the correctness gate | **superseded by K26v3** |
 | `results_20260808_K23` | K23 iter. 1 | The first iteration of the H9 arc | **superseded by K23v2** |
