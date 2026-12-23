@@ -17,10 +17,10 @@ nothing blocks its mirror any more.
 | Role | Source repository | Revision to mirror | Mirror ID |
 |---|---|---|---|
 | Artifact entry point | `rdb-artifact` | HEAD at mirror creation -- see below | `retractordb-artifact` |
-| Engine snapshot | `retractordb` | `806a2cce24475acd0bb316af3b95b77cead90db0` | `retractordb-engine` |
+| Engine snapshot | `retractordb` | `c4e3eddfb434d0709169d8d573889f45cae7d655` | `retractordb-engine` |
 | Experiments and data | `rdb-experiment` | `d7cfb28fddf534406b9ab5ff0a723cfe081eb3b7` | `retractordb-experiment` |
-| Documentation | `documentation-rdb` | `6f45f652353ac84406d36b2245f80d5cbd14bc26` | `documentation-rdb` |
-| Engine bundles for `--remeasure` | `rdb-binaries` | `c9c650b65182aa607b34b4c77cb84b3069e7a62c` | `retractordb-binaries` |
+| Documentation | `documentation-rdb` | `390277f8db4dde03f26060af3383ca858d7abb26` | `documentation-rdb` |
+| Engine bundles for `--remeasure` | `rdb-binaries` | `e79b50e18b67a8da50154fd9939c31be62b7e273` | `retractordb-binaries` |
 
 The bundles mirror carries only the `.tar.gz` engine bundles of `MANIFEST.md` §7, their `build-info.txt` and `SHA256SUMS`. It serves the archives byte for byte, as it serves the raw archives of the experiment mirror, and the redaction never reaches inside them; `bin/build_bundle.sh --terms` checks every binary for the identifying terms before the bundles are committed. It is the one mirror not created on 2026-08-26: it was created on 2026-11-09 and expires on 2027-08-25, like the others.
 

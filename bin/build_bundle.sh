@@ -127,8 +127,10 @@ LOGDIR="$(cd "$LOGDIR" && pwd)"
 
 echo "=== image ($PLATFORM) ==="
 IMAGE="rdb-bundle-$ARCH:$SHORT"
+# The build context is the engine root: the Dockerfile copies a requirements
+# file from tools/rql2svg since engine c4e3eddf.
 docker build --platform "$PLATFORM" -t "$IMAGE" \
-  -f "$ENGINE/packaging/portable/Dockerfile" "$ENGINE/packaging/portable" >"$LOGDIR/docker-build.log" 2>&1 \
+  -f "$ENGINE/packaging/portable/Dockerfile" "$ENGINE" >"$LOGDIR/docker-build.log" 2>&1 \
   || { tail -n 20 "$LOGDIR/docker-build.log" >&2; fail "docker build failed"; }
 IMAGE_ID="$(docker image inspect --format '{{.Id}}' "$IMAGE")"
 BASE_DIGEST="$(docker image inspect --format '{{join .RepoDigests " "}}' debian:trixie-slim 2>/dev/null || true)"

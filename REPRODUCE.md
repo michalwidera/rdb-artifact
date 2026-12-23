@@ -317,7 +317,7 @@ confirmed the third state — `HALT` and a stop instead of a loop. Evidence:
 
 **On the pinned engine: nothing.** The `.meta` header — the range **offset 0–7**
 of every main `*.meta` file — is a reserved `int64_t` written as zero by
-the file-local `writeHeader()` in `src/rdb/lib/metaIndexStore.cc`, reached
+the file-local `headerBytes()` in `src/rdb/lib/metaIndexStore.cc`, reached
 through `MetaIndexStore::saveHeader()` and `MetaIndexStore::rewrite()`. Every
 persistent artifact a reproduction produces is therefore bit-for-bit repeatable
 over its whole length.
@@ -361,8 +361,10 @@ outputs included; since the engine pin `7e5659f4`, also the functions of
 (`Profs/CppArith.lean`, `Profs/EngineRules.lean`, layer A of retractordb #634) and
 a check of the axioms every theorem depends on (`AxiomCheck.lean`); since the
 engine pin `a11f1a1d`, the origins and tails of Θ and ~Θ over every input the
-compiler accepts, not only over an interleave (retractordb #651), with the proofs
-checked on Lean, Mathlib and Verso v4.36.0.
+compiler accepts, not only over an interleave (retractordb #651); since the
+engine pin `c4e3eddf`, also a separate extension of the plan model to `VAR` and
+`DO SET` state (`Profs/VarTail.lean`, retractordb #693; below), which the paper
+does not use, with the proofs checked on Lean, Mathlib and Verso v4.37.0.
 `math_proofs/README.md` lists which statement lives in which file.
 
 ```bash
@@ -379,9 +381,9 @@ and prints `DOWODY: BLAD`. Before that last line it prints `AKSJOMATY: OK`:
 `AxiomCheck.lean` checks that every theorem of the `Profs.*` modules depends at
 most on `propext`, `Classical.choice` and `Quot.sound`, the axioms of an ordinary
 Mathlib proof; any other (`sorryAx`, an own `axiom`, `Lean.ofReduceBool` from
-`native_decide`) also ends in `DOWODY: BLAD`. The count in that line (316 at the
+`native_decide`) also ends in `DOWODY: BLAD`. The count in that line (376 at the
 engine pin) is every non-internal theorem constant of those modules, including
-those Lean generates itself. It is not the 242 theorems of
+those Lean generates itself. It is not the 269 theorems of
 `test/proof_manifest.tsv` below, which counts the `theorem` and `lemma`
 declarations in the source text; the two numbers measure different things.
 The products — HTML, plain text and a PDF — are
@@ -457,23 +459,41 @@ needs an interleave input (`Deinterleave.lean`, `ExactInvertibility.lean`).
 The equality of records past an R1 rewrite in the chain of
 Table 1 is checked on the engine by `ProofOracle.r1_plan_admissible`.
 
+**`VarTail.lean`: `VAR` state, outside the paper.** Since the engine pin
+`c4e3eddf` the file `VarTail.lean` extends the model of `PlanValues.lean` with the
+state a record reads in its emission slot, before the `SET` writes of that slot.
+`firstMay_iff` gives the first record of a node that can see the first write of a
+`SET` rule, `unique_run` says that a plan and its declarations determine one state
+history, and `r1_stateful_admissible` gives conditions under which an R1 rewrite
+keeps that history and the records of the unchanged nodes: besides the conditions
+of R1 itself, the rewrite keeps the interval, origin and tail of every stream that
+runs a `SET` rule, and the tail of every unchanged node that reads a variable
+written by such a rule. It does not widen
+Theorem 4.3 of the paper, whose fragment has no `VAR`, and it does not change the
+compiler, which still skips R1 in every plan that declares a `VAR` variable. It
+assumes a fixed list of `SET` rules, slots that all succeed and a start-up plan
+without ad hoc changes. It is a statement about the model, as the theorems above
+are; 16 of its 27 theorems have a test on the engine.
+
 The engine comparison needs a Debug build of the snapshot and its test target;
 without the target, `ut_proofOracle` ends as `Not Run`. `-LE valgrind` leaves
 out the Valgrind twin `ut_proofOracle-valgrind`, which the selection would
-otherwise also pick:
+otherwise also pick, and `-DRDB_RQL2SVG=OFF` leaves out the plan-drawing tool
+`rql2svg`, which has no part in the comparison and without PyInstaller stops the
+configuration:
 
 ```bash
 cd artifact-workspace/retractordb
 conan install . -s build_type=Debug --build missing
-cmake -S . -B build/Debug -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+cmake -S . -B build/Debug -G Ninja -DCMAKE_BUILD_TYPE=Debug -DRDB_RQL2SVG=OFF \
       -DCMAKE_TOOLCHAIN_FILE="$PWD/build/Debug/generators/conan_toolchain.cmake"
 cmake --build build/Debug --target test_proofOracle
 ctest --test-dir build/Debug -R 'proof_drift|ut_proofOracle' -LE valgrind
 ```
 
-At the engine pin this gives three tests passed, 75 of 75 `ut_proofOracle`
-cases among them, and `proof_drift` reports 242 theorems: 126 TEST, 0 uncovered,
-116 out of scope.
+At the engine pin this gives three tests passed, 80 of 80 `ut_proofOracle`
+cases among them, and `proof_drift` reports 269 theorems: 142 TEST, 0 uncovered,
+127 out of scope.
 
 `proof_drift` needs no Lean, which is why it also runs in CI. It fails when a
 theorem has no row in `test/proof_manifest.tsv`, and when the oracle tables are
